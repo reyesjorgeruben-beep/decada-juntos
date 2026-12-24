@@ -165,4 +165,7 @@ document.addEventListener('touchend',ev=>{
  if(Math.abs(delta)>45&&(!vertical||$('card').scrollHeight<=$('card').clientHeight+1))show(index+Math.sign(delta))
  touch=null
 })
-show(0);requestAnimationFrame(tick)
+const requestedCard=Number(location.hash.slice(1))
+const deepLink=Number.isInteger(requestedCard)&&requestedCard>0&&requestedCard<=cards.length
+if(deepLink)paused=true
+show(deepLink?requestedCard-1:0);requestAnimationFrame(tick)
