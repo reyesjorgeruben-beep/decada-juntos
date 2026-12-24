@@ -16,14 +16,15 @@ function bar(field,label){
 function result(title,rows,note){add('<h2>'+title+'</h2>'+team+rows+'<p>'+note+'</p>',12)}
 const winner=k=>j[k]===e[k]?'Empate':j[k]>e[k]?'Jorge':'Ester'
 function ranking(field,title,icon){
- const list=(who,heading,n)=>'<section><h3>'+heading+'</h3>'+who[field].slice(0,n).map(([v,c])=>'<div class="item"><b>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</b><small>'+num(c)+'</small></div>').join('')+'</section>'
- add('<h2>'+title+'</h2><div class="rank '+(icon?'emojis':'')+'">'+list(b,'Entre los dos',3)+'<div class="split">'+list(j,'Jorge',5)+list(e,'Ester',5)+'</div></div>'+(field==='topNames'?'<p>Estimación según una lista de nombres de pila.</p>':''),16)
+ const scale=Math.max(j[field][0][1],e[field][0][1])
+ const list=(who,heading,n)=>'<section><h3>'+heading+'</h3>'+who[field].slice(0,n).map(([v,c])=>'<div class="item" style="--length:'+100*c/(who===b?b[field][0][1]:scale)+'%"><b>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</b><small>'+num(c)+'</small></div>').join('')+'</section>'
+ add('<h2>'+title+'</h2><div class="rank '+(icon?'emojis':'')+'">'+list(b,'Entre los dos',3)+'<div class="split">'+list(j,'Jorge',5)+list(e,'Ester',5)+'</div></div>',16)
 }
 add(duo+'<h1>Década<br>Juntos<br>Wrapped</h1><p>'+date(start)+' — '+date(end)+'</p>',10,'Empezar')
 ask('🦜','¿Quién es<br>más cotorro?')
 result(winner('messages')+' se lleva el premio',bar('messages','Mensajes')+bar('words','Palabras')+bar('emojiCount','Emojis'),'Entre los dos hemos enviado <b>'+num(j.messages+e.messages)+'</b> mensajes.')
 ask('🌅','¿Quién abre el día?<br>¿Y quién lo cierra?')
-result('Un día entre los dos',bar('first','Abre el día')+bar('last','Cierra el día'),num(days)+' días con mensajes. Cada día empieza a las 7 y termina a las 6:59 del siguiente.')
+result('Un día entre los dos',bar('first','Abre el día')+bar('last','Cierra el día'),num(days)+' días con mensajes.')
 ask('🔥','¿Cuántos días seguidos llegamos a hablar?')
 const cal=window.resumen.calendar
 add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'</div><h2>días seguidos</h2><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div>',13)
@@ -31,7 +32,7 @@ const peak=Math.max(...cal.weeks)
 const weekDate=n=>new Date(Date.parse(cal.monday)+n*86400000).toISOString().slice(0,10)
 const weekLabel=i=>date([start,weekDate(i*7)].sort().at(-1))+' – '+date([end,weekDate(i*7+6)].sort()[0])
 const tiles=cal.weeks.map((n,i)=>'<i style="--alpha:'+(n ? .12+.88*Math.sqrt(n/peak):.035).toFixed(3)+'" data-week="'+i+'"></i>').join('')
-add('<h2>Semana a semana</h2><p>Cada cuadrado es una semana.<br>Cuantos más mensajes, más brilla.</p><div id="weeks" tabindex="0" role="slider" aria-label="Semana" aria-valuemin="1" aria-valuemax="'+cal.weeks.length+'">'+tiles+'</div><div class="legend"><span>Sin mensajes</span><i></i><span>'+num(peak)+'</span></div><div id="detail"></div>',20)
+add('<h2>Semana a semana</h2><div id="weeks" tabindex="0" role="slider" aria-label="Semana" aria-valuemin="1" aria-valuemax="'+cal.weeks.length+'">'+tiles+'</div><div class="legend"><span>Sin mensajes</span><i></i><span>'+num(peak)+'</span></div><div id="detail"></div>',20)
 function selectWeek(i,manual=false){
  const grid=$('weeks')
  i=Math.min(Math.max(0,i),cal.weeks.length-1)
@@ -54,8 +55,37 @@ function setupWeeks(){
  }
 }
 
+const hours=window.resumen.hours
+const order=Array.from({length:24},(_,i)=>(i+7)%24)
+const maxHour=Math.max(...hours)
+const clock=h=>String(h).padStart(2,'0')+':00'
+const columns=order.map((h,i)=>'<div data-slot="'+i+'" style="--height:'+hours[h]/maxHour*100+'%;--warm:'+Math.round(100*Math.max(0,Math.min(1,(16-i)/10)))+'%"><i></i><small>'+(i%4===0?clock(h).slice(0,2):'')+'</small></div>').join('')
+add('<h2>¿A qué hora hablamos más?</h2><div class="sky"><span>☀️</span><span>🌙</span></div><div id="hours" tabindex="0" role="slider" aria-label="Hora del día" aria-valuemin="1" aria-valuemax="24">'+columns+'</div><div id="hourText"></div>',16)
+function setupHours(){
+ const chart=$('hours')
+ if(!chart)return
+ let slot=order.indexOf(hours.indexOf(maxHour))
+ function select(i,manual=true){
+  slot=(i+24)%24
+  const h=order[slot]
+  chart.querySelector('.selected')?.classList.remove('selected')
+  chart.children[slot].classList.add('selected')
+  const interval=clock(h)+' – '+clock(h).slice(0,2)+':59'
+  const value=num(hours[h])+' mensajes'
+  chart.setAttribute('aria-valuenow',slot+1)
+  chart.setAttribute('aria-valuetext',interval+', '+value)
+  $('hourText').innerHTML='<b>'+interval+'</b>'+value
+  if(manual&&!paused)toggle()
+ }
+ select(slot,false)
+ chart.onclick=ev=>{const target=ev.target.closest('[data-slot]');if(target)select(+target.dataset.slot)}
+ chart.onkeydown=ev=>{
+  if(['ArrowRight','ArrowLeft'].includes(ev.key)){ev.preventDefault();ev.stopPropagation();select(slot+(ev.key==='ArrowRight'?1:-1))}
+ }
+}
+
 ask('✍️','¿Quién escribe palabras más largas?')
-result(winner('avgLength')+' gana por poco',bar('avgLength','Caracteres por palabra')+bar('perMessage','Palabras por mensaje'),'Los números cuentan como palabras. La media por mensaje incluye los archivos enviados.')
+result(winner('avgLength')+' gana por poco',bar('avgLength','Caracteres por palabra')+bar('perMessage','Palabras por mensaje'),'Nuestra palabra más larga tiene <b>'+window.resumen.longest.length+' letras</b><span class="longest">'+window.resumen.longest.replace(/^(.{18})/,'$1<wbr>')+'</span>')
 ask('💬','¿Qué palabras nos delatan?')
 ranking('topWords','Nuestro diccionario')
 ask('🤭','¿Y si solo pudiéramos hablar con emojis?')
@@ -63,7 +93,7 @@ ranking('topEmoji','Sin decir ni una palabra',true)
 ask('👀','¿A quiénes nombramos más?')
 ranking('topNames','Los nombres que más se repiten')
 ask('🔢','Hay un número muy nuestro.<br>¿Adivinas cuál?')
-add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+'<p>Solo cuenta el 36 como número independiente.</p>',11)
+add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+'<h2>Y '+num(b.love)+' veces<br>«te amo»</h2>'+bar('love','Veces'),15)
 add(duo+'<h2>Ester, de todas estas palabras, me quedo con dos.</h2><h1>¿Seguimos hablando?</h1>',10,'Volver a empezar')
 
 let index=0,elapsed=0,previous=performance.now(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -82,6 +112,7 @@ function show(n){
  const c=cards[index]
  $('card').innerHTML=c.content
  setupWeeks()
+ setupHours()
  $('card').scrollTop=0
  $('position').textContent=(index+1)+' / '+cards.length
  $('prev').disabled=!index
