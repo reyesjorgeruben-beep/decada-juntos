@@ -1,0 +1,82 @@
+:root {
+  --navy: #0b1233;
+  --fox: #ff853d;
+  --dolphin: #38bcff;
+  --white: #fafbff;
+  --scene-speed: 1;
+  --scene-angle: -52deg;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--navy);
+  background: radial-gradient(ellipse at 48% 47%, color-mix(in srgb, var(--navy), var(--dolphin) 9%), var(--navy) 76%);
+  --unit: min(1.45vw, 1vh);
+}
+
+#scene .motif {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: calc(var(--w) * var(--unit));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(var(--scene-angle));
+}
+
+#scene .fox {
+  --ink: var(--fox);
+  --light: color-mix(in srgb, var(--ink), #ffe561 45%);
+  --deep: color-mix(in srgb, var(--ink), #ff3c00 37%);
+}
+
+#scene .dolphin {
+  --ink: var(--dolphin);
+  --light: color-mix(in srgb, var(--ink), #3cf3ff 37%);
+  --deep: color-mix(in srgb, var(--ink), #003fff 48%);
+}
+
+#scene .motif > * {
+  width: 100%;
+  height: 100%;
+  display: block;
+  box-sizing: border-box;
+  border-radius: 100vmax;
+  animation: drift36 calc(var(--seconds) / var(--scene-speed, 1)) ease-in-out var(--phase) infinite alternate;
+}
+
+#scene .pill { aspect-ratio: var(--ratio); }
+#scene .pill > * {
+  background: var(--ink);
+  background: linear-gradient(90deg, var(--deep), var(--light));
+}
+#scene .pill.dolphin > * { background-image: linear-gradient(90deg, var(--light), var(--deep)); }
+#scene .orb > * {
+  background: var(--ink);
+  background: radial-gradient(circle at 50% 53%, var(--deep) 26%, var(--ink) 49%, var(--light) 68%, var(--white) 98%);
+}
+#scene .ring > * { border: calc(.77 * var(--unit)) solid var(--white); }
+#scene .motif > svg {
+  border-radius: 0;
+  fill: none;
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  rotate: 52deg;
+}
+#scene .motif > svg path { transform-origin: center; transform: rotate(var(--tilt)); }
+@keyframes drift36 {
+  from { transform: translateX(calc(-1 * var(--travel) * var(--unit))); }
+  to { transform: translateX(calc(var(--travel) * var(--unit))); }
+}
+@media (max-aspect-ratio: 4/5) {
+  #scene { --unit: min(1vw, .65vh); }
+  #scene .motif { left: var(--mx); top: var(--my); }
+  #scene .wide-only { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene .motif > * { animation: none; }
+}

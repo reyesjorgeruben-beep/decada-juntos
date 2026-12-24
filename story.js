@@ -1,0 +1,137 @@
+'use strict'
+const $=id=>document.getElementById(id)
+const {jorge:j,ester:e,both:b,start,end,days}=window.resumen
+const num=n=>n.toLocaleString('es-ES',{useGrouping:'always',minimumFractionDigits:Number.isInteger(n)?0:2})
+const date=d=>new Date(d+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})
+const duo='<img class="duo" src="duo.svg" alt="Un zorro y un delfín">'
+const team='<div class="pair"><span>🦊 Jorge</span><span>Ester 🐬</span></div>'
+const cards=[]
+for(const p of [j,e])p.perMessage=+(p.words/p.messages).toFixed(2)
+function add(content,seconds=9,action='Siguiente'){cards.push({content,ms:seconds*1000,action})}
+function ask(icon,title){add('<div class="icon">'+icon+'</div><h1>'+title+'</h1>',5,'Descubrir')}
+function bar(field,label){
+ const left=j[field],right=e[field],pct=left+right?100*left/(left+right):50
+ return '<div class="metric"><div class="line"><strong>'+num(left)+'</strong><span>'+label+'</span><strong>'+num(right)+'</strong></div><div class="bar"><i style="width:'+pct+'%"></i></div></div>'
+}
+function result(title,rows,note){add('<h2>'+title+'</h2>'+team+rows+'<p>'+note+'</p>',12)}
+const winner=k=>j[k]===e[k]?'Empate':j[k]>e[k]?'Jorge':'Ester'
+function ranking(field,title,icon){
+ const list=(who,heading,n)=>'<section><h3>'+heading+'</h3>'+who[field].slice(0,n).map(([v,c])=>'<div class="item"><b>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</b><small>'+num(c)+'</small></div>').join('')+'</section>'
+ add('<h2>'+title+'</h2><div class="rank '+(icon?'emojis':'')+'">'+list(b,'Entre los dos',3)+'<div class="split">'+list(j,'Jorge',5)+list(e,'Ester',5)+'</div></div>'+(field==='topNames'?'<p>Estimación según una lista de nombres de pila.</p>':''),16)
+}
+add(duo+'<h1>Década<br>Juntos<br>Wrapped</h1><p>'+date(start)+' — '+date(end)+'</p>',10,'Empezar')
+ask('🦜','¿Quién es<br>más cotorro?')
+result(winner('messages')+' se lleva el premio',bar('messages','Mensajes')+bar('words','Palabras')+bar('emojiCount','Emojis'),'Entre los dos hemos enviado <b>'+num(j.messages+e.messages)+'</b> mensajes.')
+ask('🌅','¿Quién abre el día?<br>¿Y quién lo cierra?')
+result('Un día entre los dos',bar('first','Abre el día')+bar('last','Cierra el día'),num(days)+' días con mensajes. Cada día empieza a las 7 y termina a las 6:59 del siguiente.')
+ask('🔥','¿Cuántos días seguidos llegamos a hablar?')
+const cal=window.resumen.calendar
+add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'</div><h2>días seguidos</h2><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div>',13)
+const peak=Math.max(...cal.weeks)
+const weekDate=n=>new Date(Date.parse(cal.monday)+n*86400000).toISOString().slice(0,10)
+const weekLabel=i=>date([start,weekDate(i*7)].sort().at(-1))+' – '+date([end,weekDate(i*7+6)].sort()[0])
+const tiles=cal.weeks.map((n,i)=>'<i style="--alpha:'+(n ? .12+.88*Math.sqrt(n/peak):.035).toFixed(3)+'" data-week="'+i+'"></i>').join('')
+add('<h2>Semana a semana</h2><p>Cada cuadrado es una semana.<br>Cuantos más mensajes, más brilla.</p><div id="weeks" tabindex="0" role="slider" aria-label="Semana" aria-valuemin="1" aria-valuemax="'+cal.weeks.length+'">'+tiles+'</div><div class="legend"><span>Sin mensajes</span><i></i><span>'+num(peak)+'</span></div><div id="detail"></div>',20)
+function selectWeek(i,manual=false){
+ const grid=$('weeks')
+ i=Math.min(Math.max(0,i),cal.weeks.length-1)
+ grid.querySelector('.selected')?.classList.remove('selected')
+ grid.children[i].classList.add('selected')
+ grid.setAttribute('aria-valuenow',i+1)
+ const count=num(cal.weeks[i])+' mensajes'
+ grid.setAttribute('aria-valuetext',weekLabel(i)+', '+count)
+ $('detail').innerHTML='<b>'+count+'</b>'+weekLabel(i)
+ if(manual&&!paused)toggle()
+}
+function setupWeeks(){
+ const grid=$('weeks')
+ if(!grid)return
+ selectWeek(cal.weeks.indexOf(peak))
+ grid.onclick=ev=>{if(ev.target.dataset.week!==undefined)selectWeek(+ev.target.dataset.week,true)}
+ grid.onkeydown=ev=>{
+ const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-18,ArrowDown:18}[ev.key]
+ if(delta){ev.preventDefault();ev.stopPropagation();selectWeek(+grid.getAttribute('aria-valuenow')-1+delta,true)}
+ }
+}
+
+ask('✍️','¿Quién escribe palabras más largas?')
+result(winner('avgLength')+' gana por poco',bar('avgLength','Caracteres por palabra')+bar('perMessage','Palabras por mensaje'),'Los números cuentan como palabras. La media por mensaje incluye los archivos enviados.')
+ask('💬','¿Qué palabras nos delatan?')
+ranking('topWords','Nuestro diccionario')
+ask('🤭','¿Y si solo pudiéramos hablar con emojis?')
+ranking('topEmoji','Sin decir ni una palabra',true)
+ask('👀','¿A quiénes nombramos más?')
+ranking('topNames','Los nombres que más se repiten')
+ask('🔢','Hay un número muy nuestro.<br>¿Adivinas cuál?')
+add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+'<p>Solo cuenta el 36 como número independiente.</p>',11)
+add(duo+'<h2>Ester, de todas estas palabras, me quedo con dos.</h2><h1>¿Seguimos hablando?</h1>',10,'Volver a empezar')
+
+let index=0,elapsed=0,previous=performance.now(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+const last=cards.length-1
+const segments=cards.map(()=>{const s=document.createElement('span');s.append(document.createElement('i'));$('track').append(s);return s.firstChild})
+function sync(){
+ const label=paused?'Reproducir':'Pausar'
+ $('play').setAttribute('aria-label',label)
+ $('play').title=label
+ $('play').innerHTML=paused?'▶':'Ⅱ'
+ document.body.classList.toggle('paused',paused)
+}
+function show(n){
+ index=Math.max(0,Math.min(last,n))
+ elapsed=0;previous=performance.now()
+ const c=cards[index]
+ $('card').innerHTML=c.content
+ setupWeeks()
+ $('card').scrollTop=0
+ $('position').textContent=(index+1)+' / '+cards.length
+ $('prev').disabled=!index
+ $('next').disabled=index===last
+ $('action').textContent=c.action
+ segments.forEach((s,i)=>s.style.transform='scaleX('+(i<index?1:0)+')')
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('card').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380})
+ sync()
+}
+function toggle(){if(paused&&index===last&&elapsed>=cards[index].ms)show(0);paused=!paused;previous=performance.now();sync()}
+$('play').onclick=toggle
+$('prev').onclick=()=>show(index-1)
+$('next').onclick=()=>show(index+1)
+$('action').onclick=()=>show(index===last?0:index+1)
+document.addEventListener('visibilitychange',()=>previous=performance.now())
+function tick(now){
+ if(!document.hidden&&!paused){
+   elapsed+=Math.max(0,now-previous)
+   const fraction=Math.min(elapsed/cards[index].ms,1)
+   segments[index].style.transform='scaleX('+fraction+')'
+   if(fraction===1&&index<last)show(index+1)
+   else if(fraction===1){paused=true;sync()}
+ }
+ previous=now;requestAnimationFrame(tick)
+}
+document.addEventListener('keydown',ev=>{
+ if(ev.ctrlKey||ev.altKey||ev.metaKey)return
+ if(['ArrowRight','ArrowDown','ArrowUp','ArrowLeft','Home','End'].includes(ev.key)){
+ ev.preventDefault();show(ev.key==='Home'?0:ev.key==='End'?last:index+(['ArrowRight','ArrowDown'].includes(ev.key)?1:-1))
+ }else if(ev.code==='Space'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();toggle()}
+})
+let lock=0,total=0
+function scrollable(delta){
+ const c=$('card')
+ return delta>0?c.scrollTop+c.clientHeight<c.scrollHeight-2:c.scrollTop>1
+}
+document.addEventListener('wheel',ev=>{
+ if(ev.ctrlKey||($('card').contains(ev.target)&&scrollable(ev.deltaY)))return
+ const now=performance.now()
+ if(now<lock){lock=Math.max(lock,now+100);return}
+ total+=ev.deltaY*(ev.deltaMode?35:1)
+ if(Math.abs(total)>28){show(index+Math.sign(total));lock=now+600;total=0}
+},{passive:true})
+let touch
+document.addEventListener('touchstart',ev=>{touch=ev.touches.length===1?ev.touches[0]:null},{passive:true})
+document.addEventListener('touchend',ev=>{
+ if(!touch)return
+ const dx=touch.clientX-ev.changedTouches[0].clientX,dy=touch.clientY-ev.changedTouches[0].clientY
+ const vertical=Math.abs(dy)>Math.abs(dx),delta=vertical?dy:dx
+ if(Math.abs(delta)>45&&(!vertical||$('card').scrollHeight<=$('card').clientHeight+1))show(index+Math.sign(delta))
+ touch=null
+})
+show(0);requestAnimationFrame(tick)
