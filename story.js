@@ -55,10 +55,14 @@ ask('🦜','¿Quién es<br>más cotorro?')
 result(winner('messages')+' se lleva el premio',bar('messages','Mensajes')+bar('words','Palabras')+bar('emojiCount','Emojis'),'A 250 palabras por página, llenaríamos <b>'+num(Math.round((j.words+e.words)/250))+' páginas</b>. ¡Casi 15 libros de 300 páginas!')
 trivia(1)
 ask('🌅','¿Quién abre el día?<br>¿Y quién lo cierra?')
-result('Un día entre los dos',bar('first','Abre el día')+bar('last','Cierra el día'),'Nos escribimos en '+num(days)+' días. ¡El '+Math.round(100*days/(days+window.resumen.calendar.silent))+' % de los días!')
+const {opening,closing}=window.resumen
+const hhmm=m=>[Math.floor(m/60)%24,m%60].map(n=>String(n).padStart(2,'0')).join(':')
+const span=closing-opening
+const duration=span%60===30?Math.floor(span/60)+' horas y media':Math.floor(span/60)+' h '+span%60+' min'
+result('Un día entre los dos',bar('first','Abre el día')+bar('last','Cierra el día'),'De media, empezamos a hablar a las <b>'+hhmm(opening)+'</b> y acabamos a las <b>'+hhmm(closing)+'</b>.<br>¡Eso son <b>'+duration+'</b> de cháchara!')
 
 const cal=window.resumen.calendar
-add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'<span>🔥</span></div><h2>días seguidos</h2><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div>',13)
+add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'<span>🔥</span></div><h2>días seguidos</h2><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div><p>¡Nos escribimos el <b>'+Math.round(100*days/(days+cal.silent))+' % de los días</b>!</p>',13)
 ask('🤐','¿Cuánto podemos aguantar sin hablarnos?')
 add('<h2>Como mucho…</h2><div class="streak frozen">'+cal.dry+'<span>🥶</span></div><h2>días sin hablarnos</h2><p>Nuestra mejor racha hablando duró <b>'+num(cal.longest/cal.dry)+' veces más</b>.</p>',10)
 const peak=Math.max(...cal.weeks)
