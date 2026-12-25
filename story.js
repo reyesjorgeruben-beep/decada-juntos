@@ -27,24 +27,24 @@ function ranking(field,title,icon){
 }
 add(duo+'<h1>Década<br>Juntos<br>Wrapped</h1><p>'+date(start)+' — '+date(end)+'</p>',10,'Empezar')
 
-const {wait,olivia,tense}=window.resumen
+const {wait,music,tense}=window.resumen
 const tenses=['En el pasado','En el presente','En el futuro','En universos paralelos']
 const most=tense.indexOf(Math.max(...tense)),least=tense.indexOf(Math.min(...tense))
-const since=Math.floor((Date.parse(end)-Date.parse(olivia.first))/86400000)
-const albums=Math.floor(since*86400/2081)
+const eras=[...new Set(music.artists.map(a=>a.year))]
+const timeline='<div class="eras">'+eras.map(year=>'<div><b>'+year+'</b><span>'+music.artists.filter(a=>a.year===year).map(a=>a.name).join(' · ')+'</span></div>').join('')+'</div>'
 const rounds=[
- {question:'¿Cuántas veces me ha tenido que esperar Estercita?',answers:['20 veces','50 veces','100 veces 🤨','200 veces 😡'],correct:[20,50,100,200].indexOf(wait.ester),icon:'⌚',fact:'En cambio, Jorge solo tuvo que esperar '+wait.jorge+' veces. Si nos turnáramos para esperar, ¡aún me tocarían '+(wait.ester-wait.jorge)+' turnos seguidos!<br><small>Estimación por días de espera.</small>'},
+ {question:'¿Cuántas veces me ha tenido que esperar Estercita?',answers:['20 veces','50 veces','100 veces 🤨','200 veces 😡'],correct:[20,50,100,200].indexOf(wait.ester),icon:'⌚',fact:'En cambio, Jorge solo tuvo que esperar '+wait.jorge+' veces. Y no puedo poner la excusa de que me estaba peinando. 🤷‍♂️'},
  {question:'¿Cuál de estas cuatro comidas se repite más cuando preguntamos qué hay para comer?',answers:['Tortilla de patata','Lentejas','Guisantes','Ensalada'],correct:1,icon:'🥄',fact:'Si quieres las comes y si no… también.'},
- {question:'¿En qué pensamos más?',answers:tenses,correct:most,icon:'🔮',fact:'<b>'+num(tense[most])+' mensajes</b> apuntan al '+['pasado','presente','futuro','condicional'][most]+'. ¿Y lo que menos? <b>'+['El pasado','El presente','El futuro','Los universos paralelos'][least]+'</b>, con '+num(tense[least])+' mensajes.'},
+ {question:'¿En qué pensamos más?',answers:tenses,correct:most,icon:'🔮',fact:'Más que en el futuro, ¡y eso que hemos dicho <b>mañana</b> '+num(music.tomorrow)+' veces.'},
  {question:'¿Qué emoji superó los 30.000 envíos?',answers:['🥺','😍','😂','🤗'],correct:2,icon:'💬',fact:'31.851 veces. ¡Casi 15 carcajadas por día de chat!'},
- {question:'¿Cuántas veces hemos hablado de Olivia Rodrigo?',answers:['4 veces','7 veces','10 veces','36 veces'],correct:[4,7,10,36].indexOf(olivia.mentions),icon:'🎧',fact:'Me la diste a conocer el <b>'+date(olivia.first)+'</b>, hace ya '+num(since)+' días. ¡Me daría para escuchar <b>SOUR</b> de principio a fin '+num(albums)+' veces!'}
+ {question:'¿Cuántas veces hemos hablado de música?',answers:[128,246,music.count,512].map(n=>n+' veces'),correct:2,icon:'🎧',fact:'¿Cuándo aparecieron por primera vez en nuestro chat?'}
 ]
 const picks=[]
 function trivia(i){
  const q=rounds[i]
  const counter='<div class="quizCount">¿Te acuerdas?</div>'
  add('<div class="quiz">'+counter+'<h2>'+q.question+'</h2>'+q.answers.map((a,k)=>'<button data-answer="'+k+'">'+a+'</button>').join('')+'</div>',25,'Ver respuesta')
- add(counter+'<div class="icon">'+q.icon+'</div><p id="verdict">La respuesta era…</p><h2>'+q.answers[q.correct]+'</h2>'+(q.fact?'<p>'+q.fact+'</p>':''),13)
+ add(counter+'<div class="icon">'+q.icon+'</div><p id="verdict">La respuesta era…</p><h2>'+q.answers[q.correct]+'</h2>'+(q.fact?'<p>'+q.fact+'</p>':'')+(i===4?timeline:''),i===4?18:13)
  cards.at(-2).round=cards.at(-1).round=i
 }
 function setupTrivia(){
@@ -68,7 +68,8 @@ const duration=span%60===30?Math.floor(span/60)+' horas y media':Math.floor(span
 result('Un día entre los dos',bar('first','Abre el día')+bar('last','Cierra el día'),'De media, empezamos a hablar a las <b>'+hhmm(opening)+'</b> y acabamos a las <b>'+hhmm(closing)+'</b>.<br>¡Eso son <b>'+duration+'</b> de cháchara!')
 
 const cal=window.resumen.calendar
-add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'<span>🔥</span></div><h2>días seguidos</h2><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div><p>¡Nos escribimos el <b>'+Math.round(100*days/(days+cal.silent))+' % de los días</b>!</p>',13)
+ask('🔥','¿Cuál ha sido nuestra racha más larga?')
+add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'<span>🔥</span></div><h2>días seguidos</h2><p>¡Y sin escudos de Duolingo!</p><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div><p>¡Nos escribimos el <b>'+Math.round(100*days/(days+cal.silent))+' % de los días</b>!</p>',13)
 ask('🤐','¿Cuánto podemos aguantar sin hablarnos?')
 add('<h2>Como mucho…</h2><div class="streak frozen">'+cal.dry+'<span>🥶</span></div><h2>días sin hablarnos</h2><p>Nuestra mejor racha hablando duró <b>'+num(cal.longest/cal.dry)+' veces más</b>.</p>',10)
 const peak=Math.max(...cal.weeks)
@@ -143,7 +144,7 @@ result(winner('avgLength')+' gana por poco',bar('avgLength','Caracteres por pala
 ask('💬','¿Qué palabras nos delatan?')
 ranking('topWords','Nuestro diccionario')
 trivia(3)
-ask('🤭','¿Y si solo pudiéramos hablar con emojis?')
+
 ranking('topEmoji','Sin decir ni una palabra',true)
 ask('👀','¿De quién cotilleamos más?')
 ranking('topNames','Los nombres que más se repiten')
@@ -151,19 +152,26 @@ trivia(4)
 ask('🕒','¿Sabes qué hora es?')
 add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+bar('love','Te amo<br>'+num(b.love))+bar('quiero','Te quiero<br>'+num(b.quiero))+'<p>Un te quiero al día nos duraría casi '+Math.round(b.quiero/365)+' años.</p>',17)
 function cloud(){
- const groups=[b.topWords.slice(0,20),b.topEmoji.slice(0,15)]
- const coords=[
- [119,133],[267,161],[72,53],[34,215],[139,249],[270,40],[243,205],[140,202],[209,72],[242,250],
- [121,26],[25,57],[152,80],[295,66],[64,253],[119,156],[316,224],[188,39],[192,167],[321,123],
- [56,132],[193,128],[139,54],[38,34],[326,164],[102,87],[85,210],[195,212],[307,192],[328,51],
- [234,108],[264,19],[38,237],[285,236],[166,107]]
- return '<svg class="cloud" viewBox="-18 -10 397 290" role="img" aria-label="36 · Las veinte palabras y los quince emojis favoritos"><path fill="white" fill-opacity=".17" stroke="none" d="M19 5 C42 -4 73 -9 102 -9 C150 -9 154 12 179 12 C206 12 216 -9 280 -9 C332 -9 354 2 349 40 C345 77 342 97 310 87 C285 79 261 82 259 94 C258 101 271 96 294 96 C344 96 377 129 377 179 C377 248 325 279 251 279 C213 279 198 261 174 261 C150 261 135 279 87 279 C18 279 -20 267 -15 221 C-11 184 -5 167 26 173 C53 178 80 178 80 169 C80 159 56 165 44 159 C29 152 27 142 27 126 C27 105 36 94 52 92 C66 90 81 94 81 84 C81 73 59 72 33 82 C6 93 -5 78 -9 50 C-12 26 -6 15 19 5Z"/>' +groups.map((group,g)=>group.map(([v,n],i)=>{
- const [x,y]=coords[i+g*20]
- const ratio=(n-group.at(-1)[1])/(group[0][1]-group.at(-1)[1])
- const size=g?16+15*Math.sqrt(ratio):14+20*ratio
- const color=g?'#ff648a':i%3===0?'white':x<210?'#ffb478':'#78d8ff'
- return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'"><title>'+num(n)+'</title>'+v+'</text>'
- }).join('')).join('')+'</svg>'
+ const words=b.topWords.filter(([w])=>w!=='jajaja'&&w!=='36').slice(0,25)
+ const icons=b.topEmoji.filter(([v])=>v!=='❤').slice(0,15)
+ const rows=[[23,35,14,19,36],[32,11,8,28,12,17],[20,27,3,5,30,9,38],[26,1,25,0,2,31],[13,33,6,4,29,7],[37,10,15,34,18,16],[22,21,39,24]]
+ const ctx=document.createElement('canvas').getContext('2d')
+ const lines=rows.map((row,r)=>{
+ const items=row.map(id=>{
+ const icon=id>=25, list=icon?icons:words,[v,n]=list[icon?id-25:id]
+ const size=(icon?19:16)+(icon?16:21)*Math.sqrt((n-list.at(-1)[1])/(list[0][1]-list.at(-1)[1]))
+ ctx.font='900 '+size+'px "Segoe UI",system-ui,sans-serif'
+ return {v,n,size,width:icon?size*1.18:ctx.measureText(v).width,fill:icon?'#ff648a':['#ffb478','white','#78d8ff'][id%3]}
+ })
+ const width=items.reduce((sum,t)=>sum+t.width+10,0)
+ const scale=Math.min(1.13,[250,334,390,400,390,332,236][r]/width)
+ let x=-width/2
+ return '<g transform="translate(200 '+[20,51,86,125,165,200,231][r]+') scale('+scale+')">'+items.map(t=>{
+ const mid=x+5+t.width/2;x+=t.width+10
+ return '<text x="'+mid+'" y="'+t.size*.32+'" text-anchor="middle" fill="'+t.fill+'" font-size="'+t.size+'"><title>'+num(t.n)+'</title>'+t.v+'</text>'
+ }).join('')+'</g>'
+ })
+ return '<svg class="cloud" viewBox="0 0 400 250" role="img" aria-label="Nuestras 25 palabras y 15 emojis favoritos">'+lines.join('')+'</svg>'
 }
 const ceiling=Math.max(...j.hours,...e.hours)
 const splitHours=order.map((h,i)=>'<div data-hour="'+h+'" title="'+clock(h)+' · Jorge '+num(j.hours[h])+' · Ester '+num(e.hours[h])+'"><i style="height:'+48*j.hours[h]/ceiling+'%"></i><b style="height:'+48*e.hours[h]/ceiling+'%"></b><small>'+(i%4===0?clock(h).slice(0,2):'')+'</small></div>').join('')
@@ -172,7 +180,30 @@ add('<section class="recap"><h3>Década Juntos Wrapped</h3><h1>'+num(messages)+'
 let index=0,elapsed=0,previous=performance.now(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 const last=cards.length-1
 const segments=cards.map((_,i)=>{const s=document.createElement('span');if(cards[i].round!==undefined)s.className='triviaSegment';s.append(document.createElement('i'));$('track').append(s);return s.firstChild})
+const tracks=['general','artists'].map(id=>{
+ const audio=new Audio()
+ audio.loop=true
+ $(id).onchange=()=>{
+ const file=$(id).files[0]
+ if(!file)return
+ if(audio.src)URL.revokeObjectURL(audio.src)
+ audio.src=URL.createObjectURL(file)
+ audio.onerror=()=>$('audioStatus').textContent='No se pudo leer el audio. Prueba con otro archivo.'
+ }
+ return audio
+})
+function soundtrack(){
+ const current=tracks[cards[index].round===4&&tracks[1].src?1:0]
+ for(const track of tracks){
+ if(track!==current||paused||document.hidden||$('audioSetup').open||$('silent').checked)track.pause()
+ else if(track.src&&track.paused)track.play().catch(()=>{$('sound').textContent='♫ !'})
+ }
+}
+$('sound').onclick=()=>{$('audioSetup').showModal();soundtrack()}
+$('audioSetup').onclose=()=>{previous=performance.now();$('sound').textContent='♫';soundtrack()}
+document.addEventListener('visibilitychange',soundtrack)
 function sync(){
+ soundtrack()
  const label=paused?'Reproducir':'Pausar'
  $('play').setAttribute('aria-label',label)
  $('play').title=label
@@ -251,7 +282,7 @@ $('next').onclick=()=>show(index+1)
 $('action').onclick=()=>show(index===last?0:index+1)
 document.addEventListener('visibilitychange',()=>previous=performance.now())
 function tick(now){
- if(!document.hidden&&!paused){
+ if(!document.hidden&&!paused&&!$("audioSetup").open){
    elapsed+=Math.max(0,now-previous)
    const fraction=Math.min(elapsed/cards[index].ms,1)
    segments[index].style.transform='scaleX('+fraction+')'
@@ -260,7 +291,7 @@ function tick(now){
  }
  previous=now;requestAnimationFrame(tick)
 }
-document.addEventListener('keydown',ev=>{
+document.addEventListener('keydown',ev=>{if($('audioSetup').open)return;
  if(ev.ctrlKey||ev.altKey||ev.metaKey)return
  if(['ArrowRight','ArrowDown','ArrowUp','ArrowLeft','Home','End'].includes(ev.key)){
  ev.preventDefault();show(ev.key==='Home'?0:ev.key==='End'?last:index+(['ArrowRight','ArrowDown'].includes(ev.key)?1:-1))
@@ -271,7 +302,7 @@ function scrollable(delta){
  const c=$('card')
  return delta>0?c.scrollTop+c.clientHeight<c.scrollHeight-2:c.scrollTop>1
 }
-document.addEventListener('wheel',ev=>{
+document.addEventListener('wheel',ev=>{if($('audioSetup').open)return;
  if(ev.ctrlKey||($('card').contains(ev.target)&&scrollable(ev.deltaY)))return
  const now=performance.now()
  if(now<lock){lock=Math.max(lock,now+100);return}
@@ -279,14 +310,14 @@ document.addEventListener('wheel',ev=>{
  if(Math.abs(total)>28){show(index+Math.sign(total));lock=now+600;total=0}
 },{passive:true})
 let touch,ignoreClickUntil=0
-document.addEventListener('click',ev=>{
+document.addEventListener('click',ev=>{if($('audioSetup').open)return;
  if(ev.target.closest('button,[role=slider],a,.mirrored')||performance.now()<ignoreClickUntil||window.getSelection()?.toString())return
  
  const next=index+(ev.clientX<innerWidth/2?-1:1)
  if(next>=0&&next<=last)show(next)
 })
-document.addEventListener('touchstart',ev=>{touch=ev.touches.length===1?ev.touches[0]:null},{passive:true})
-document.addEventListener('touchend',ev=>{
+document.addEventListener('touchstart',ev=>{if($('audioSetup').open)return;touch=ev.touches.length===1?ev.touches[0]:null},{passive:true})
+document.addEventListener('touchend',ev=>{if($('audioSetup').open)return;
  if(!touch)return
  const dx=touch.clientX-ev.changedTouches[0].clientX,dy=touch.clientY-ev.changedTouches[0].clientY
  const vertical=Math.abs(dy)>Math.abs(dx),delta=vertical?dy:dx
@@ -297,3 +328,4 @@ const requestedCard=Number(location.hash.slice(1))
 const deepLink=Number.isInteger(requestedCard)&&requestedCard>0&&requestedCard<=cards.length
 if(deepLink)paused=true
 show(deepLink?requestedCard-1:0);requestAnimationFrame(tick)
+
