@@ -129,7 +129,8 @@ result((j.reply>e.reply?'Jorge':'Ester')+' tarda más',bar('reply','Media')+bar(
 
 const chat=window.resumen.chat
 const recordTime=Math.floor(chat.record/60)+' h '+chat.record%60+' min'
-add('<h2>¿Cuánto tiempo nos quedamos embobados mirando el móvil?</h2><div class="chatAverage">'+chat.average.toLocaleString('es-ES')+' min</div><p>de media por conversación</p><div class="totals chatStats"><div><b>'+recordTime+'</b>La más larga</div><div><b>'+chat.isolated.toLocaleString('es-ES')+' %</b>Mensajes sueltos</div></div><p>Si juntáramos todas esas conversaciones, ¡pasaríamos casi <b>'+Math.ceil(chat.minutes/1440)+' días</b> de cháchara sin parar!</p>',16)
+ask('📱','¿Cuánto tiempo nos quedamos embobados mirando el móvil?')
+add('<h2>Cuando nos ponemos a hablar…</h2><div class="chatAverage">'+chat.average.toLocaleString('es-ES')+' min</div><p>de media por conversación</p><div class="totals chatStats"><div><b>'+recordTime+'</b>La más larga</div><div><b>'+chat.isolated.toLocaleString('es-ES')+' %</b>Mensajes sueltos</div></div><p>Si juntáramos todas esas conversaciones, ¡pasaríamos casi <b>'+Math.ceil(chat.minutes/1440)+' días</b> de cháchara sin parar!</p>',16)
 trivia(2)
 ask('✍️','¿Quién escribe palabras más largas?')
 result(winner('avgLength')+' gana por poco',bar('avgLength','Caracteres por palabra')+bar('perMessage','Palabras por mensaje'),'Nuestra palabra más larga tiene <b>'+window.resumen.longest.length+' letras</b><span class="longest">'+window.resumen.longest.replace(/^(.{18})/,'$1<wbr>')+'</span>')
@@ -144,11 +145,11 @@ ask('🕒','¿Sabes qué hora es?')
 add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+bar('love','Te amo<br>'+num(b.love))+bar('quiero','Te quiero<br>'+num(b.quiero))+'<p>Un te quiero al día nos duraría casi '+Math.round(b.quiero/365)+' años.</p>',17)
 function cloud(){
  const groups=[b.topWords.slice(0,10),b.topEmoji.slice(0,10)]
- const coords=[[127,139],[322,165],[76,47],[49,221],[116,242],[339,44],[321,202],[151,202],[278,72],[322,235],
- [74,137],[250,164],[144,57],[258,107],[384,162],[151,97],[98,211],[363,67],[261,204],[379,203]]
- return '<svg class="cloud" viewBox="0 0 388 270" role="img" aria-label="36 · Las diez palabras y los diez emojis favoritos"><path fill="white" fill-opacity=".125" stroke="none" d="M17 25 Q55 5 103 5 C169 5 198 30 198 71 Q198 83 195 94 C203 71 206 57 219 44 C243 17 264 5 305 5 Q332 5 348 11 Q355 13 353 21 L343 72 Q342 80 333 77 C293 59 254 64 239 115 Q269 97 298 99 C354 101 380 132 380 177 C380 232 338 264 279 264 C225 264 203 237 192 207 Q184 224 171 240 C153 257 126 264 96 264 Q47 264 13 248 Q7 245 8 236 L13 189 Q14 182 22 185 Q58 193 97 182 Q118 180 109 164 Q104 154 80 154 H60 Q52 154 52 146 V108 Q52 99 61 99 H87 Q119 99 119 79 Q119 59 87 59 Q60 59 28 76 Q21 80 19 71 L12 35 Q11 28 17 25Z"/>' +groups.map((group,g)=>group.map(([v,n],i)=>{
+ const coords=[[127,139],[322,165],[76,47],[49,221],[116,242],[339,44],[321,202],[143,202],[285,72],[322,235],
+ [74,137],[254,164],[136,57],[258,107],[384,162],[143,97],[98,211],[363,67],[267,204],[379,203]]
+ return '<svg class="cloud" viewBox="0 0 360 270" role="img" aria-label="36 · Las diez palabras y los diez emojis favoritos"><path fill="white" fill-opacity=".125" stroke="none" d="M17 25 Q55 5 103 5 C148 5 178 23 178 69 C196 24 231 5 277 5 Q304 5 320 11 Q327 13 325 21 L315 72 Q314 80 305 77 C265 59 226 64 211 115 Q240 97 270 99 C326 101 352 132 352 177 C352 232 310 264 251 264 C215 264 188 249 174 221 C161 248 140 264 96 264 Q47 264 13 248 Q7 245 8 236 L13 189 Q14 182 22 185 Q58 193 97 182 Q118 180 109 164 Q104 154 80 154 H60 Q52 154 52 146 V108 Q52 99 61 99 H87 Q119 99 119 79 Q119 59 87 59 Q60 59 28 76 Q21 80 19 71 L12 35 Q11 28 17 25Z"/>' +groups.map((group,g)=>group.map(([v,n],i)=>{
  const [baseX,y]=coords[i+g*10]
- const x=baseX>210?baseX-43:baseX
+ const x=baseX>210?baseX-71:baseX
  const ratio=(n-group[9][1])/(group[0][1]-group[9][1])
  const size=g?20+10*Math.sqrt(ratio):18+17*ratio
  const color=g?'#ff648a':i%3===0?'white':x<210?'#ffb478':'#78d8ff'
