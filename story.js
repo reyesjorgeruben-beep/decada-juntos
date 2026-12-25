@@ -27,18 +27,24 @@ function ranking(field,title,icon){
 }
 add(duo+'<h1>Década<br>Juntos<br>Wrapped</h1><p>'+date(start)+' — '+date(end)+'</p>',10,'Empezar')
 
+const {wait,olivia,tense}=window.resumen
+const tenses=['En el pasado','En el presente','En el futuro','En universos paralelos']
+const most=tense.indexOf(Math.max(...tense)),least=tense.indexOf(Math.min(...tense))
+const since=Math.floor((Date.parse(end)-Date.parse(olivia.first))/86400000)
+const albums=Math.floor(since*86400/2081)
 const rounds=[
- {question:'Y quieres que lo veamos juntotos???',answers:['noo, que nos esperamos y la vemos juntos en Madrid','no te preocupes que estaras medio dormido jajaja','es que yo ya la he visto 😕','valee, en que plataforma estaba??'],correct:1,icon:'🍿',caption:'¿Te acuerdas de la respuesta?',original:true},
+ {question:'¿Cuántas veces me ha tenido que esperar Estercita?',answers:['20 veces','50 veces','100 veces 🤨','200 veces 😡'],correct:[20,50,100,200].indexOf(wait.ester),icon:'⌚',fact:'En cambio, Jorge solo tuvo que esperar '+wait.jorge+' veces. Si nos turnáramos para esperar, ¡aún me tocarían '+(wait.ester-wait.jorge)+' turnos seguidos!<br><small>Estimación por días de espera.</small>'},
  {question:'¿Cuál de estas cuatro comidas se repite más cuando preguntamos qué hay para comer?',answers:['Tortilla de patata','Lentejas','Guisantes','Ensalada'],correct:1,icon:'🥄',fact:'Si quieres las comes y si no… también.'},
- {question:'Pero te estabas durmiendo durante el karaokeee???',answers:['casii jajaja una vez casi me pillan','noo, estaba esperando mi turno','es que las canciones que ponían no me sabía ninguna','Un poco'],correct:3,icon:'🎤',original:true},
- {question:'¿Qué emoji superó los 30.000 envíos?',answers:['🥺','😍','😂','🤗'],correct:2,icon:'💬',fact:'31.851 veces. ¡Casi 15 carcajadas por día de chat!'}
+ {question:'¿En qué pensamos más?',answers:tenses,correct:most,icon:'🔮',fact:'<b>'+num(tense[most])+' mensajes</b> apuntan al '+['pasado','presente','futuro','condicional'][most]+'. ¿Y lo que menos? <b>'+['El pasado','El presente','El futuro','Los universos paralelos'][least]+'</b>, con '+num(tense[least])+' mensajes.'},
+ {question:'¿Qué emoji superó los 30.000 envíos?',answers:['🥺','😍','😂','🤗'],correct:2,icon:'💬',fact:'31.851 veces. ¡Casi 15 carcajadas por día de chat!'},
+ {question:'¿Cuántas veces hemos hablado de Olivia Rodrigo?',answers:['4 veces','7 veces','10 veces','36 veces'],correct:[4,7,10,36].indexOf(olivia.mentions),icon:'🎧',fact:'Me la diste a conocer el <b>'+date(olivia.first)+'</b>, hace ya '+num(since)+' días. ¡Me daría para escuchar <b>SOUR</b> de principio a fin '+num(albums)+' veces!'}
 ]
 const picks=[]
 function trivia(i){
  const q=rounds[i]
  const counter='<div class="quizCount">¿Te acuerdas?</div>'
  add('<div class="quiz">'+counter+'<h2>'+q.question+'</h2>'+q.answers.map((a,k)=>'<button data-answer="'+k+'">'+a+'</button>').join('')+'</div>',25,'Ver respuesta')
- add(counter+'<div class="icon">'+q.icon+'</div><p id="verdict">La respuesta era…</p><h2>'+q.answers[q.correct]+'</h2>'+(q.fact?'<p>'+q.fact+'</p>':''),9)
+ add(counter+'<div class="icon">'+q.icon+'</div><p id="verdict">La respuesta era…</p><h2>'+q.answers[q.correct]+'</h2>'+(q.fact?'<p>'+q.fact+'</p>':''),13)
  cards.at(-2).round=cards.at(-1).round=i
 }
 function setupTrivia(){
@@ -141,17 +147,20 @@ ask('🤭','¿Y si solo pudiéramos hablar con emojis?')
 ranking('topEmoji','Sin decir ni una palabra',true)
 ask('👀','¿De quién cotilleamos más?')
 ranking('topNames','Los nombres que más se repiten')
+trivia(4)
 ask('🕒','¿Sabes qué hora es?')
 add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+bar('love','Te amo<br>'+num(b.love))+bar('quiero','Te quiero<br>'+num(b.quiero))+'<p>Un te quiero al día nos duraría casi '+Math.round(b.quiero/365)+' años.</p>',17)
 function cloud(){
- const groups=[b.topWords.slice(0,10),b.topEmoji.slice(0,10)]
- const coords=[[127,139],[322,165],[76,47],[49,221],[116,242],[339,44],[321,202],[143,202],[285,72],[322,235],
- [74,137],[254,164],[136,57],[258,107],[384,162],[143,97],[98,211],[363,67],[267,204],[379,203]]
- return '<svg class="cloud" viewBox="-18 -10 397 290" role="img" aria-label="36 · Las diez palabras y los diez emojis favoritos"><path fill="white" fill-opacity=".17" stroke="none" d="M19 5 C42 -4 73 -9 102 -9 C150 -9 154 12 179 12 C206 12 216 -9 280 -9 C332 -9 354 2 349 40 C345 77 342 97 310 87 C285 79 261 82 259 94 C258 101 271 96 294 96 C344 96 377 129 377 179 C377 248 325 279 251 279 C213 279 198 261 174 261 C150 261 135 279 87 279 C18 279 -20 267 -15 221 C-11 184 -5 167 26 173 C53 178 80 178 80 169 C80 159 56 165 44 159 C29 152 27 142 27 126 C27 105 36 94 52 92 C66 90 81 94 81 84 C81 73 59 72 33 82 C6 93 -5 78 -9 50 C-12 26 -6 15 19 5Z"/>' +groups.map((group,g)=>group.map(([v,n],i)=>{
- const [baseX,y]=coords[i+g*10]
- const x=baseX>210?baseX-71:baseX
- const ratio=(n-group[9][1])/(group[0][1]-group[9][1])
- const size=g?20+10*Math.sqrt(ratio):18+17*ratio
+ const groups=[b.topWords.slice(0,20),b.topEmoji.slice(0,15)]
+ const coords=[
+ [119,133],[267,161],[72,53],[34,215],[139,249],[270,40],[243,205],[140,202],[209,72],[242,250],
+ [121,26],[25,57],[152,80],[295,66],[64,253],[119,156],[316,224],[188,39],[192,167],[321,123],
+ [56,132],[193,128],[139,54],[38,34],[326,164],[102,87],[85,210],[195,212],[307,192],[328,51],
+ [234,108],[264,19],[38,237],[285,236],[166,107]]
+ return '<svg class="cloud" viewBox="-18 -10 397 290" role="img" aria-label="36 · Las veinte palabras y los quince emojis favoritos"><path fill="white" fill-opacity=".17" stroke="none" d="M19 5 C42 -4 73 -9 102 -9 C150 -9 154 12 179 12 C206 12 216 -9 280 -9 C332 -9 354 2 349 40 C345 77 342 97 310 87 C285 79 261 82 259 94 C258 101 271 96 294 96 C344 96 377 129 377 179 C377 248 325 279 251 279 C213 279 198 261 174 261 C150 261 135 279 87 279 C18 279 -20 267 -15 221 C-11 184 -5 167 26 173 C53 178 80 178 80 169 C80 159 56 165 44 159 C29 152 27 142 27 126 C27 105 36 94 52 92 C66 90 81 94 81 84 C81 73 59 72 33 82 C6 93 -5 78 -9 50 C-12 26 -6 15 19 5Z"/>' +groups.map((group,g)=>group.map(([v,n],i)=>{
+ const [x,y]=coords[i+g*20]
+ const ratio=(n-group.at(-1)[1])/(group[0][1]-group.at(-1)[1])
+ const size=g?16+15*Math.sqrt(ratio):14+20*ratio
  const color=g?'#ff648a':i%3===0?'white':x<210?'#ffb478':'#78d8ff'
  return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'"><title>'+num(n)+'</title>'+v+'</text>'
  }).join('')).join('')+'</svg>'

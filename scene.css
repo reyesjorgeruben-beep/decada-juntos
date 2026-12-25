@@ -3,7 +3,7 @@
   --fox: #ff853d;
   --dolphin: #38bcff;
   --white: #fafbff;
-  --scene-speed: 1.7;
+  --scene-speed: 2.38;
   --scene-angle: -52deg;
 }
 
@@ -75,7 +75,7 @@
 /* Keep the pulse independent of the translation. */
 #scene :is(.ring,.orb) > span {
   animation-name: drift36, circlePulse;
-  animation-duration: calc(var(--seconds) / var(--scene-speed)), calc(var(--seconds) / 4);
+  animation-duration: calc(var(--seconds) / var(--scene-speed)), calc(var(--seconds) / 5.6);
 }
 @keyframes circlePulse {
   from { scale: .94; }
@@ -84,7 +84,7 @@
 #scene .step > svg { overflow: visible; }
 #scene .step > svg path {
   transform-box: fill-box;
-  animation: stretchStep calc(var(--seconds) / 5) cubic-bezier(.33,0,.67,1) var(--phase) infinite alternate;
+  animation: stretchStep calc(var(--seconds) / 7) cubic-bezier(.33,0,.67,1) var(--phase) infinite alternate;
 }
 @keyframes stretchStep {
   from { transform: rotate(44deg) scaleX(.85) rotate(-44deg); }
