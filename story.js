@@ -130,7 +130,7 @@ result((j.reply>e.reply?'Jorge':'Ester')+' tarda más',bar('reply','Media')+bar(
 const chat=window.resumen.chat
 const recordTime=Math.floor(chat.record/60)+' h '+chat.record%60+' min'
 ask('📱','¿Cuánto tiempo nos quedamos embobados mirando el móvil?')
-add('<h2>Cuando nos ponemos a hablar…</h2><div class="chatAverage">'+chat.average.toLocaleString('es-ES')+' min</div><p>de media por conversación</p><div class="totals chatStats"><div><b>'+recordTime+'</b>La más larga</div><div><b>'+chat.isolated.toLocaleString('es-ES')+' %</b>Mensajes sueltos</div></div><p>Si juntáramos todas esas conversaciones, ¡pasaríamos casi <b>'+Math.ceil(chat.minutes/1440)+' días</b> de cháchara sin parar!</p>',16)
+add('<h2>Cuando nos ponemos a hablar…</h2><div class="chatAverage">'+chat.average.toLocaleString('es-ES')+' min</div><p>de media por conversación</p><div class="totals chatStats"><div><b>'+recordTime+'</b>La más larga</div><div><b>'+chat.isolated.toLocaleString('es-ES')+' %</b>Mensajes sueltos</div></div><p>Nos llevaría horas sin parar ponernos al día.</p>',16)
 trivia(2)
 ask('✍️','¿Quién escribe palabras más largas?')
 result(winner('avgLength')+' gana por poco',bar('avgLength','Caracteres por palabra')+bar('perMessage','Palabras por mensaje'),'Nuestra palabra más larga tiene <b>'+window.resumen.longest.length+' letras</b><span class="longest">'+window.resumen.longest.replace(/^(.{18})/,'$1<wbr>')+'</span>')
