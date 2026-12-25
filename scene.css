@@ -3,7 +3,7 @@
   --fox: #ff853d;
   --dolphin: #38bcff;
   --white: #fafbff;
-  --scene-speed: 1;
+  --scene-speed: 1.7;
   --scene-angle: -52deg;
 }
 
@@ -72,11 +72,30 @@
   from { transform: translateX(calc(-1 * var(--travel) * var(--unit))); }
   to { transform: translateX(calc(var(--travel) * var(--unit))); }
 }
+/* Keep the pulse independent of the translation. */
+#scene :is(.ring,.orb) > span {
+  animation-name: drift36, circlePulse;
+  animation-duration: calc(var(--seconds) / var(--scene-speed)), calc(var(--seconds) / 4);
+}
+@keyframes circlePulse {
+  from { scale: .94; }
+  to { scale: 1.06; }
+}
+#scene .step > svg { overflow: visible; }
+#scene .step > svg path {
+  transform-box: fill-box;
+  animation: stretchStep calc(var(--seconds) / 5) ease-in-out var(--phase) infinite alternate;
+}
+@keyframes stretchStep {
+  from { transform: rotate(44deg) scaleX(.85) rotate(-44deg); }
+  to { transform: rotate(44deg) scaleX(1.15) rotate(-44deg); }
+}
+.paused #scene .step > svg path { animation-play-state: paused; }
 @media (max-aspect-ratio: 4/5) {
   #scene { --unit: min(1vw, .65vh); }
   #scene .motif { left: var(--mx); top: var(--my); }
   #scene .wide-only { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #scene .motif > * { animation: none; }
+  #scene .motif > *, #scene :is(.ring,.orb) > span, #scene .step > svg path { animation: none; }
 }
