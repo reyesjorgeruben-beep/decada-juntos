@@ -43,7 +43,8 @@
     const item = document.createElement('div');
     item.className = 'motif ' + shape + ' ' + color + (mx == null ? ' wide-only' : '');
     const travel = (shape === 'pill' ? 7 : 2) * (i % 2 ? -1 : 1);
-    const seconds = 13 + (i * 7 % 10);
+    const base = 13 + (i * 7 % 10);
+    const seconds = base / (base >= 20 ? 1.5 : 1.2);
     item.style.cssText = `--x:${x}%;--y:${y}%;--mx:${mx ?? x}%;--my:${my ?? y}%;
       --w:${w};--travel:${travel};--ratio:${detail || 1};--tilt:${detail || 0}deg;
       --seconds:${seconds}s;--phase:-${seconds * (.25 + i % 5 / 8)}s`;
