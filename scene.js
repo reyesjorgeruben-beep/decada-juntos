@@ -44,10 +44,12 @@
     item.className = 'motif ' + shape + ' ' + color + (mx == null ? ' wide-only' : '');
     const travel = (shape === 'pill' ? 7 : 2) * (i % 2 ? -1 : 1);
     const base = 13 + (i * 7 % 10);
-    const seconds = base / (base >= 20 ? 1.5 : 1.2);
+    // Distribute turns across the cycle, including motifs with the same base speed.
+    const seconds = base / (base >= 20 ? 1.5 : 1.2) * (0.945 + (i * 0.41421356 % 1) * 0.11);
+    const phase = (0.17 + i * 0.61803399) % 1;
     item.style.cssText = `--x:${x}%;--y:${y}%;--mx:${mx ?? x}%;--my:${my ?? y}%;
       --w:${w};--travel:${travel};--ratio:${detail || 1};--tilt:${detail || 0}deg;
-      --seconds:${seconds}s;--phase:-${seconds * (.25 + i % 5 / 8)}s`;
+      --seconds:${seconds}s;--phase:-${seconds * phase}s`;
     if (paths[shape]) {
       item.innerHTML = `<svg viewBox="0 0 100 100">${paths[shape]}</svg>`;
     } else {

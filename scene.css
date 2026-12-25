@@ -46,7 +46,7 @@
   display: block;
   box-sizing: border-box;
   border-radius: 100vmax;
-  animation: drift36 calc(var(--seconds) / var(--scene-speed, 1)) ease-in-out var(--phase) infinite alternate;
+  animation: drift36 calc(var(--seconds) / var(--scene-speed, 1)) cubic-bezier(.33,0,.67,1) var(--phase) infinite alternate;
 }
 
 #scene .pill { aspect-ratio: var(--ratio); }
@@ -84,7 +84,7 @@
 #scene .step > svg { overflow: visible; }
 #scene .step > svg path {
   transform-box: fill-box;
-  animation: stretchStep calc(var(--seconds) / 5) ease-in-out var(--phase) infinite alternate;
+  animation: stretchStep calc(var(--seconds) / 5) cubic-bezier(.33,0,.67,1) var(--phase) infinite alternate;
 }
 @keyframes stretchStep {
   from { transform: rotate(44deg) scaleX(.85) rotate(-44deg); }

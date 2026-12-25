@@ -79,7 +79,7 @@ function selectWeek(i,manual=false){
  const count=num(cal.weeks[i])+' mensajes'
  grid.setAttribute('aria-valuetext',weekLabel(i)+', '+count)
  $('detail').innerHTML='<b>'+count+'</b>'+weekLabel(i)
- if(manual&&!paused)toggle()
+ if(manual&&!paused)toggle(false)
 }
 function setupWeeks(){
  const grid=$('weeks')
@@ -114,7 +114,7 @@ function setupHours(){
   chart.setAttribute('aria-valuenow',slot+1)
   chart.setAttribute('aria-valuetext',interval+', '+value)
   $('hourText').innerHTML='<b>'+interval+'</b>'+value
-  if(manual&&!paused)toggle()
+  if(manual&&!paused)toggle(false)
  }
  select(slot,false)
  chart.onclick=ev=>{const target=ev.target.closest('[data-slot]');if(target)select(+target.dataset.slot)}
@@ -163,7 +163,7 @@ function sync(){
  $('play').setAttribute('aria-label',label)
  $('play').title=label
  $('play').innerHTML=paused?'▶':'Ⅱ'
- document.body.classList.toggle('paused',paused)
+
 }
 function show(n){
  index=Math.max(0,Math.min(last,n))
@@ -195,8 +195,8 @@ function show(n){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('card').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380})
  sync()
 }
-function toggle(){if(paused&&index===last&&elapsed>=cards[index].ms)show(0);paused=!paused;previous=performance.now();sync()}
-$('play').onclick=toggle
+function toggle(manual=true){if(paused&&index===last&&elapsed>=cards[index].ms)show(0);paused=!paused;document.body.classList.toggle("paused",manual&&paused);previous=performance.now();sync()}
+$('play').onclick=()=>toggle()
 $('prev').onclick=()=>show(index-1)
 $('next').onclick=()=>show(index+1)
 $('action').onclick=()=>show(index===last?0:index+1)
