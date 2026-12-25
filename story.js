@@ -165,8 +165,37 @@ function sync(){
  $('play').innerHTML=paused?'▶':'Ⅱ'
 
 }
+let outgoing
+function prepareTransition(next){
+ const panel=$('glass'),content=$('card')
+ outgoing?.remove()
+ for(const el of [panel,content])el.getAnimations().forEach(a=>a.cancel())
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(cards[next].round===undefined||!content.firstChild||next===index)
+  return ()=>content.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380})
+ const dir=next>index?1:-1
+ const old=panel.cloneNode(true)
+ old.removeAttribute('id')
+ old.className='outgoing'
+ old.firstElementChild.className='oldContent'
+ old.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
+ old.inert=true
+ old.setAttribute('aria-hidden','true')
+ Object.assign(old.style,{top:panel.offsetTop+'px',left:panel.offsetLeft+'px',width:panel.offsetWidth+'px',height:panel.offsetHeight+'px'})
+ panel.before(old)
+ old.firstElementChild.scrollTop=content.scrollTop
+ outgoing=old
+ const pose=(x,angle,scale)=>'perspective(1000px) translateX('+dir*x+'%) rotateY('+dir*angle+'deg) rotateZ('+dir*angle*.32+'deg) scale('+scale+')'
+ return ()=>{
+  const exit=old.animate([{transform:'none',opacity:1},{transform:pose(-38,17,.84),opacity:.65,offset:.55},{transform:pose(-76,32,.73),opacity:0}],{duration:430,easing:'cubic-bezier(.45,0,.68,1)',fill:'forwards'})
+  exit.onfinish=()=>old.remove()
+  panel.animate([{transform:pose(86,-31,.8),opacity:0},{transform:pose(54,-19,.9),opacity:1,offset:.31},{transform:pose(-1.6,1,1),offset:.85},{transform:'none'}],{duration:590,easing:'cubic-bezier(.31,.08,.23,1)'})
+ }
+}
 function show(n){
- index=Math.max(0,Math.min(last,n))
+ const next=Math.max(0,Math.min(last,n))
+ const animate=prepareTransition(next)
+ index=next
  elapsed=0;previous=performance.now()
  const c=cards[index]
  if(index===0)picks.length=0
@@ -192,7 +221,7 @@ function show(n){
  $('next').disabled=index===last
  $('action').textContent=c.action
  segments.forEach((s,i)=>s.style.transform='scaleX('+(i<index?1:0)+')')
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('card').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380})
+ animate?.()
  sync()
 }
 function toggle(manual=true){if(paused&&index===last&&elapsed>=cards[index].ms)show(0);paused=!paused;document.body.classList.toggle("paused",manual&&paused);previous=performance.now();sync()}

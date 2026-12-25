@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--navy);color:var(--white);font:500 16px/1.3 "Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
 main{position:relative;z-index:1;margin:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.6dvh,26px);height:100vh;height:100dvh;padding: max(12px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))}
-header,#glass,nav{width:min(90vw,590px)}
+header,:is(#glass,.outgoing),nav{width:min(90vw,590px)}
 header{display:grid;gap:10px}
 #track{display:flex;gap:4px;padding:4px;border-radius:20px;background:#08112a80}
 #track span{height:5px;background:#ffffff4d;flex:1;border-radius:10px;overflow:hidden}
@@ -15,9 +15,9 @@ button:focus-visible{outline:3px solid white;outline-offset:3px}
 #play{font-size:18px;padding:0;height:40px;min-width:40px}
 nav{justify-content:center;gap:12px}
 #action{font-size:16px;background:var(--white);color:var(--navy);padding:0 24px;min-width:146px}
-#glass{background:rgba(4,10,34,.64);backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blur(26px) saturate(135%);border:1px solid #ffffff36;border-radius:clamp(26px,5vw,46px);box-shadow:0 18px 70px #03061c44,inset 0 1px 0 #ffffff16;height:min(68dvh,630px);min-height:0;overflow:hidden}
-#card{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:safe center;height:100%;overflow:auto;gap:clamp(12px,2.7dvh,27px);padding:clamp(20px,4dvh,42px) clamp(18px,5vw,54px);scrollbar-width:thin}
-#card>*{flex:none}
+:is(#glass,.outgoing){background:rgba(4,10,34,.64);backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blur(26px) saturate(135%);border:1px solid #ffffff36;border-radius:clamp(26px,5vw,46px);box-shadow:0 18px 70px #03061c44,inset 0 1px 0 #ffffff16;height:min(68dvh,630px);min-height:0;overflow:hidden}
+:is(#card,.oldContent){display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:safe center;height:100%;overflow:auto;gap:clamp(12px,2.7dvh,27px);padding:clamp(20px,4dvh,42px) clamp(18px,5vw,54px);scrollbar-width:thin}
+:is(#card,.oldContent)>*{flex:none}
 .duo{width:min(70%,28dvh);filter:drop-shadow(0 10px 12px #02061b40)}
 h1,h2,h3,p{margin:0;text-wrap:balance}
 h1,h2,.big{font-weight:900;letter-spacing:-.055em;line-height:1.04}
@@ -47,7 +47,7 @@ h3{margin-bottom:5px}
 .emojis b{font-size:1.28em}
 .paused #scene .motif>*{animation-play-state:paused}
 @media(max-height:700px){
- #card{gap:12px;padding:16px}
+ :is(#card,.oldContent){gap:12px;padding:16px}
  .item{min-height:21px}
  .rank{font-size:14px}
  .split{margin-top:8px}
@@ -56,27 +56,27 @@ h3{margin-bottom:5px}
  main{gap:8px}
  h2{font-size:25px}
 }
-@media(max-height:480px){header{display:flex;align-items:center;gap:10px}#track{flex:1}.top{gap:6px}#glass{width:min(94vw,700px)}.duo{width:15vh}h1{font-size:26px}#card{gap:8px}main{padding:4px}}
+@media(max-height:480px){header{display:flex;align-items:center;gap:10px}#track{flex:1}.top{gap:6px}:is(#glass,.outgoing){width:min(94vw,700px)}.duo{width:15vh}h1{font-size:26px}:is(#card,.oldContent){gap:8px}main{padding:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#card:has(.rank){gap:clamp(7px,1.5dvh,15px);padding-block:14px}
-#card:has(.rank) h2{font-size:clamp(23px,min(7.2vw,4.4dvh),39px)}
+:is(#card,.oldContent):has(.rank){gap:clamp(7px,1.5dvh,15px);padding-block:14px}
+:is(#card,.oldContent):has(.rank) h2{font-size:clamp(23px,min(7.2vw,4.4dvh),39px)}
 @media(max-height:760px){.rank .item{min-height:clamp(20px,3.8dvh,29px)}}
 @media(max-width:380px){.rank .split{gap:6%}}
 /* Portrait story and weekly calendar */
 body {overscroll-behavior:none}
 main {touch-action:pan-y pinch-zoom}
-header,#glass,nav{width:min(91vw,460px)}
-#glass{height:min(72dvh,670px)}
-#card{padding-inline:clamp(17px,5vw,36px)}
-#card:has(.duo) h1{font-size:min(12vw,7.3dvh,60px)}
-#card:has(.duo) .duo{width:min(65%,24dvh)}
-#card:has(.streak){gap:min(2dvh,18px)}
+header,:is(#glass,.outgoing),nav{width:min(91vw,460px)}
+:is(#glass,.outgoing){height:min(72dvh,670px)}
+:is(#card,.oldContent){padding-inline:clamp(17px,5vw,36px)}
+:is(#card,.oldContent):has(.duo) h1{font-size:min(12vw,7.3dvh,60px)}
+:is(#card,.oldContent):has(.duo) .duo{width:min(65%,24dvh)}
+:is(#card,.oldContent):has(.streak){gap:min(2dvh,18px)}
 .streak{font-size:min(30vw,15dvh,126px);font-weight:900;line-height:1;letter-spacing:-.07em;background:linear-gradient(130deg,#ffcc68,var(--fox));background-clip:text;color:transparent}
 .totals{display:flex;width:100%;margin-top:1.6dvh;font-size:clamp(13px,3.8vw,16px)}
 .totals div{width:50%;padding:0 6px}
 .totals div+div{border-left:1px solid #fff4}
 .totals b{display:block;font-size:clamp(24px,4dvh,35px)}
-#card:has(#weeks){gap:min(1.5dvh,14px);padding-block:12px}
+:is(#card,.oldContent):has(#weeks){gap:min(1.5dvh,14px);padding-block:12px}
 #weeks,.legend{width:min(100%,36dvh,340px)}
 #weeks{display:grid;grid-template-columns:repeat(18,1fr);gap:clamp(2px,.4dvh,4px);cursor:pointer}
 #weeks i{aspect-ratio:1;border-radius:22%;background:rgb(255 255 255 / var(--alpha))}
@@ -90,22 +90,22 @@ header,#glass,nav{width:min(91vw,460px)}
  #track{gap:3px}
  #play{min-width:44px;height:44px}
  nav button{min-width:50px;height:50px}
- #glass{height:min(73dvh,calc(100dvh - 163px))}
+ :is(#glass,.outgoing){height:min(73dvh,calc(100dvh - 163px))}
  .line{font-size:13px}
 }
 @media(max-height:700px){
- #card:has(.duo) h1{font-size:min(11vw,6.6dvh)}
- #card:has(.duo) .duo{width:min(56%,19dvh)}
+ :is(#card,.oldContent):has(.duo) h1{font-size:min(11vw,6.6dvh)}
+ :is(#card,.oldContent):has(.duo) .duo{width:min(56%,19dvh)}
  #weeks,.legend{width:min(100%,33dvh)}
- #card:has(#weeks){gap:6px}
+ :is(#card,.oldContent):has(#weeks){gap:6px}
 }
-@media(max-height:480px){#glass{height:66dvh}#weeks,.legend{width:min(100%,240px)}}
+@media(max-height:480px){:is(#glass,.outgoing){height:66dvh}#weeks,.legend{width:min(100%,240px)}}
 @media(min-width:541px){
- #card:has(.rank) h2{font-size:min(4dvh,31px)}
+ :is(#card,.oldContent):has(.rank) h2{font-size:min(4dvh,31px)}
  .rank .item{min-height:min(3.8dvh,31px)}
  .rank{font-size:min(2.4dvh,18px)}
 }
-@media(min-width:541px){#card:has(.icon) h1{font-size:min(6.6dvh,52px)}}
+@media(min-width:541px){:is(#card,.oldContent):has(.icon) h1{font-size:min(6.6dvh,52px)}}
 .rank section{--ink:var(--white)}
 .rank .split section:first-child{--ink:var(--fox)}
 .rank .split section:last-child{--ink:var(--dolphin)}
@@ -120,9 +120,9 @@ header,#glass,nav{width:min(91vw,460px)}
 #hours .selected i,#hours div:hover i{background:white}
 #hours small{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:12px}
 #hourText b{display:block;font-size:clamp(23px,4dvh,33px);letter-spacing:-.04em}
-#card:has(.big){gap:min(1.9dvh,16px)}
-#card:has(.big) .big{font-size:min(28vw,13dvh)}
-#card:has(.big) h2{font-size:min(7vw,3.8dvh,34px)}
+:is(#card,.oldContent):has(.big){gap:min(1.9dvh,16px)}
+:is(#card,.oldContent):has(.big) .big{font-size:min(28vw,13dvh)}
+:is(#card,.oldContent):has(.big) h2{font-size:min(7vw,3.8dvh,34px)}
 @keyframes rise{from{transform:scaleY(0)}}
 @media(max-height:740px){
  .rank .item{padding:1px 0 5px}
@@ -134,10 +134,10 @@ header,#glass,nav{width:min(91vw,460px)}
 .quiz h2{margin-bottom:1.6dvh}
 .quiz button{font-size:clamp(16px,2.4dvh,21px);height:clamp(42px,6.7dvh,62px);padding:0;background:#ffffff12;border:1px solid #fff4}
 .quiz button:hover{background:#ffffff30}
-#card:has(.recap){padding:12px 6%}
+:is(#card,.oldContent):has(.recap){padding:12px 6%}
 .recap{width:100%;display:flex;flex-direction:column;align-items:center}
 .recap h3{font-size:clamp(14px,2.2dvh,19px);margin-bottom:1dvh}
-#card .recap h1{font-size:min(12vw,6.7dvh,59px)}
+:is(#card,.oldContent) .recap h1{font-size:min(12vw,6.7dvh,59px)}
 .recap h2{font-size:min(9vw,4.6dvh,38px)}
 .recap p{font-size:clamp(12px,1.9dvh,17px)}
 .cloud{width:100%;height:min(25dvh,230px);margin:.6dvh 0;font-weight:900;letter-spacing:-.04em}
@@ -149,15 +149,15 @@ header,#glass,nav{width:min(91vw,460px)}
 .mirrored i,.mirrored b{position:absolute;left:10%;width:80%;bottom:52%;min-height:1px;border-radius:4px 4px 0 0;background:var(--fox)}
 .mirrored b{background:var(--dolphin);top:52%;bottom:auto;border-radius:0 0 4px 4px}
 .mirrored small{position:absolute;left:50%;transform:translateX(-50%);top:100%;font-size:11px}
-#card:has(#hours){gap:min(1.7dvh,16px)}
-#card:has(.big){gap:min(1.6dvh,13px)}
-#card:has(.big) .big{font-size:min(23vw,10dvh)}
+:is(#card,.oldContent):has(#hours){gap:min(1.7dvh,16px)}
+:is(#card,.oldContent):has(.big){gap:min(1.6dvh,13px)}
+:is(#card,.oldContent):has(.big) .big{font-size:min(23vw,10dvh)}
 @media(max-height:700px){
  .cloud{height:21dvh}
  .mirrored{height:11dvh}
  .legendDuo{margin-top:1dvh}
- #card:has(.big){gap:7px}
- #card:has(.big) .bar{margin-top:3px}
+ :is(#card,.oldContent):has(.big){gap:7px}
+ :is(#card,.oldContent):has(.big) .bar{margin-top:3px}
  #hours{height:22dvh}
 }
 @media(min-height:930px){
@@ -166,7 +166,7 @@ header,#glass,nav{width:min(91vw,460px)}
  .legendDuo{margin-top:12px}
 }
 
-#card:has(#hours){gap:min(1.35dvh,12px);padding-block:14px}
+:is(#card,.oldContent):has(#hours){gap:min(1.35dvh,12px);padding-block:14px}
 #hours{height:min(24dvh,211px)}
 @media(max-height:700px){#hours{height:20dvh}}
 :root{--mint:#74f4ca}
@@ -177,10 +177,10 @@ header,#glass,nav{width:min(91vw,460px)}
 .quiz button{height:auto;min-height:clamp(39px,6.6dvh,58px);padding:9px 14px;line-height:1.13;font-size:clamp(14px,2.2dvh,19px);text-wrap:balance}
 .quiz h2{font-size:clamp(23px,min(7.5vw,4dvh),34px)}
 .quiz button:focus-visible{outline-color:var(--mint)}
-#card:has(.quiz){padding-block:10px}
-@media(max-height:700px){.quiz{gap:6px}.quiz button{padding:5px 12px}.quiz h2{margin-bottom:4px}#card:has(#verdict) .icon{font-size:12dvh}}
+:is(#card,.oldContent):has(.quiz){padding-block:10px}
+@media(max-height:700px){.quiz{gap:6px}.quiz button{padding:5px 12px}.quiz h2{margin-bottom:4px}:is(#card,.oldContent):has(#verdict) .icon{font-size:12dvh}}
 .streak span{font-size:.58em;vertical-align:12%;letter-spacing:0}
-#card:has(.recap){padding-inline:3%}
+:is(#card,.oldContent):has(.recap){padding-inline:3%}
 .recap h2{margin-top:1dvh}
 .cloud{width:106%;height:min(24dvh,230px);margin:.5dvh 0;letter-spacing:-.03em}
 .legendDuo{width:94%;margin-top:.1dvh}
@@ -190,3 +190,8 @@ header,#glass,nav{width:min(91vw,460px)}
 .streak span{color:var(--white);font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-weight:400}
 .recap .legendDuo{margin-top:clamp(8px,1.7dvh,16px);font-size:clamp(17px,2.4dvh,22px)}.recap .mirrored{height:min(12dvh,100px)} @media(max-height:700px){.recap .mirrored{height:9dvh}.recap .legendDuo{margin-top:6px}}
 .streak.frozen{background:linear-gradient(145deg,#9ef6ff,var(--dolphin) 48%,#3389ff);background-clip:text}.frozen span{font-size:.65em}
+
+main{overflow:clip}
+.outgoing{position:absolute;pointer-events:none;z-index:0}
+#glass{position:relative;z-index:1}
+header,nav{position:relative;z-index:2}
