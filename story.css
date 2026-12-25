@@ -188,3 +188,4 @@ header,#glass,nav{width:min(91vw,460px)}
 @media(max-height:700px){.cloud{height:21dvh}.mirrored{height:11dvh}.recap h2{margin-top:.4dvh}}
 @media(min-height:920px){.cloud{height:207px}.mirrored{height:106px}}
 .streak span{color:var(--white);font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-weight:400}
+.recap .legendDuo{margin-top:clamp(8px,1.7dvh,16px);font-size:clamp(17px,2.4dvh,22px)}.recap .mirrored{height:min(12dvh,100px)} @media(max-height:700px){.recap .mirrored{height:9dvh}.recap .legendDuo{margin-top:6px}}

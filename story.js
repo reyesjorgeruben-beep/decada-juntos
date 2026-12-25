@@ -7,7 +7,7 @@ const duo='<img class="duo" src="duo.svg" alt="Un zorro y un delfín">'
 const team='<div class="pair"><span>🦊 Jorge</span><span>Ester 🐬</span></div>'
 const cards=[]
 const messages=j.messages+e.messages
-const affection=b.love+b.quiero
+const wordMillions=((j.words+e.words)/1e6).toFixed(1).replace('.',',')
 const shown=(v,label)=>label==='Media'?v.toFixed(1).replace('.',',')+' min':label==='En 1 min o menos'?v+' %':num(v)
 const fastest=j.reply<e.reply?'Jorge':'Ester'
 
@@ -23,24 +23,26 @@ const winner=k=>j[k]===e[k]?'Empate':j[k]>e[k]?'Jorge':'Ester'
 function ranking(field,title,icon){
  const scale=Math.max(j[field][0][1],e[field][0][1])
  const list=(who,heading,n)=>'<section><h3>'+heading+'</h3>'+who[field].slice(0,n).map(([v,c])=>'<div class="item" style="--length:'+100*c/(who===b?b[field][0][1]:scale)+'%"><b>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</b><small>'+num(c)+'</small></div>').join('')+'</section>'
- add('<h2>'+title+'</h2><div class="rank '+(icon?'emojis':'')+'">'+list(b,'Entre los dos',3)+'<div class="split">'+list(j,'Jorge',5)+list(e,'Ester',5)+'</div></div>',16)
+ add('<h2>'+title+'</h2><div class="rank '+(icon?'emojis':'')+'">'+list(b,'Entre los dos',3)+'<div class="split">'+list(j,'Jorge',5)+list(e,'Ester',5)+'</div></div>'+(field==='topWords'?'<p>Hemos usado <b>'+num(window.resumen.distinct)+' palabras distintas</b>.</p>':''),16)
 }
 add(duo+'<h1>Década<br>Juntos<br>Wrapped</h1><p>'+date(start)+' — '+date(end)+'</p>',10,'Empezar')
-const triviaStart=cards.length
+
 const rounds=[
  {question:'Y quieres que lo veamos juntotos???',answers:['noo, que nos esperamos y la vemos juntos en Madrid','no te preocupes que estaras medio dormido jajaja','es que yo ya la he visto 😕','valee, en que plataforma estaba??'],correct:1,icon:'🍿',caption:'¿Te acuerdas de la respuesta?',original:true},
  {question:'¿Cuál de estas cuatro comidas se repite más cuando preguntamos qué hay para comer?',answers:['Tortilla de patata','Lentejas','Guisantes','Ensalada'],correct:1,icon:'🥄',fact:'Si quieres las comes y si no… también.'},
- {question:'Pero te estabas durmiendo durante el karaokeee???',answers:['estaba cerrando los ojos para sentir la música','noo, estaba esperando mi turno','era la canción de cuna jajaja','Un poco'],correct:3,icon:'🎤',original:true},
+ {question:'Pero te estabas durmiendo durante el karaokeee???',answers:['casii jajaja una vez casi me pillan','noo, estaba esperando mi turno','es que las canciones que ponían no me sabía ninguna','Un poco'],correct:3,icon:'🎤',original:true},
  {question:'¿Qué emoji superó los 30.000 envíos?',answers:['🥺','😍','😂','🤗'],correct:2,icon:'💬',fact:'31.851 veces. ¡Casi 15 carcajadas por día de chat!'}
 ]
 const picks=[]
-rounds.forEach((q,i)=>{
- const counter='<div class="quizCount">¿Te acuerdas? · '+(i+1)+' de '+rounds.length+'</div>'
- add('<div class="quiz">'+counter+'<h2>'+(q.original?'«'+q.question+'»':q.question)+'</h2>'+q.answers.map((a,k)=>'<button data-answer="'+k+'">'+a+'</button>').join('')+'</div>',25,'Ver respuesta')
- add(counter+'<div class="icon">'+q.icon+'</div><p id="verdict">La respuesta era…</p><h2>«'+q.answers[q.correct]+'»</h2>'+(q.fact?'<p>'+q.fact+'</p>':''),9)
-})
+function trivia(i){
+ const q=rounds[i]
+ const counter='<div class="quizCount">¿Te acuerdas?</div>'
+ add('<div class="quiz">'+counter+'<h2>'+q.question+'</h2>'+q.answers.map((a,k)=>'<button data-answer="'+k+'">'+a+'</button>').join('')+'</div>',25,'Ver respuesta')
+ add(counter+'<div class="icon">'+q.icon+'</div><p id="verdict">La respuesta era…</p><h2>'+q.answers[q.correct]+'</h2>'+(q.fact?'<p>'+q.fact+'</p>':''),9)
+ cards.at(-2).round=cards.at(-1).round=i
+}
 function setupTrivia(){
- const i=Math.floor((index-triviaStart)/2)
+ const i=cards[index].round
  const question=rounds[i]
  if($('verdict'))$('verdict').textContent=picks[i]===undefined?'La respuesta era…':picks[i]===question.correct?'¡Acertaste!':'La respuesta era…'
  for(const el of document.querySelectorAll('[data-answer]')){
@@ -51,11 +53,14 @@ function setupTrivia(){
 
 ask('🦜','¿Quién es<br>más cotorro?')
 result(winner('messages')+' se lleva el premio',bar('messages','Mensajes')+bar('words','Palabras')+bar('emojiCount','Emojis'),'A 250 palabras por página, llenaríamos <b>'+num(Math.round((j.words+e.words)/250))+' páginas</b>. ¡Casi 15 libros de 300 páginas!')
+trivia(0)
 ask('🌅','¿Quién abre el día?<br>¿Y quién lo cierra?')
-result('Un día entre los dos',bar('first','Abre el día')+bar('last','Cierra el día'),'Nos escribimos en '+num(days)+' días. ¡El '+Math.round(100*days/(days+window.resumen.calendar.silent))+' % de los días desde aquel primer mensaje!')
+result('Un día entre los dos',bar('first','Abre el día')+bar('last','Cierra el día'),'Nos escribimos en '+num(days)+' días. ¡El '+Math.round(100*days/(days+window.resumen.calendar.silent))+' % de los días!')
 
 const cal=window.resumen.calendar
-add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'<span>🔥</span></div><h2>días seguidos</h2><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div><p>La pausa más larga duró <b>'+cal.dry+' días seguidos</b>.</p>',13)
+add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'<span>🔥</span></div><h2>días seguidos</h2><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div>',13)
+ask('🤐','¿Cuánto podemos aguantar sin hablarnos?')
+add('<h2>Como mucho…</h2><div class="streak">'+cal.dry+'</div><h2>días sin hablarnos</h2><p>Nuestra mejor racha hablando duró <b>'+num(cal.longest/cal.dry)+' veces más</b>.</p>',10)
 const peak=Math.max(...cal.weeks)
 const weekDate=n=>new Date(Date.parse(cal.monday)+n*86400000).toISOString().slice(0,10)
 const weekLabel=i=>date([start,weekDate(i*7)].sort().at(-1))+' – '+date([end,weekDate(i*7+6)].sort()[0])
@@ -83,6 +88,7 @@ function setupWeeks(){
  }
 }
 
+trivia(1)
 const hours=window.resumen.hours
 const order=Array.from({length:24},(_,i)=>(i+7)%24)
 const maxHour=Math.max(...hours)
@@ -115,16 +121,18 @@ function setupHours(){
 result('¿Quién responde antes?',bar('reply','Media')+bar('quick','En 1 min o menos'),'¡'+fastest+' gana por '+Math.abs(j.reply-e.reply).toFixed(1).replace('.',',')+' minutos! Casi lo que dura una canción.' )
 
 
+trivia(2)
 ask('✍️','¿Quién escribe palabras más largas?')
 result(winner('avgLength')+' gana por poco',bar('avgLength','Caracteres por palabra')+bar('perMessage','Palabras por mensaje'),'Nuestra palabra más larga tiene <b>'+window.resumen.longest.length+' letras</b><span class="longest">'+window.resumen.longest.replace(/^(.{18})/,'$1<wbr>')+'</span>')
 ask('💬','¿Qué palabras nos delatan?')
 ranking('topWords','Nuestro diccionario')
+trivia(3)
 ask('🤭','¿Y si solo pudiéramos hablar con emojis?')
 ranking('topEmoji','Sin decir ni una palabra',true)
 ask('👀','¿De quién cotilleamos más?')
 ranking('topNames','Los nombres que más se repiten')
 ask('🕒','¿Sabes qué hora es?')
-add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+bar('love','«Te amo»<br>'+num(b.love))+bar('quiero','«Te quiero»<br>'+num(b.quiero))+'<p>Un «te quiero» al día nos duraría casi '+Math.round(b.quiero/365)+' años.</p>',17)
+add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+bar('love','Te amo<br>'+num(b.love))+bar('quiero','Te quiero<br>'+num(b.quiero))+'<p>Un te quiero al día nos duraría casi '+Math.round(b.quiero/365)+' años.</p>',17)
 function cloud(){
  const groups=[b.topWords.slice(0,10),b.topEmoji.slice(0,10)]
  const coords=[[167,123],[174,70],[267,116],[88,117],[180,165],[300,159],[231,203],[306,68],[114,204],[341,118],
@@ -139,11 +147,11 @@ function cloud(){
 }
 const ceiling=Math.max(...j.hours,...e.hours)
 const splitHours=order.map((h,i)=>'<div data-hour="'+h+'" title="'+clock(h)+' · Jorge '+num(j.hours[h])+' · Ester '+num(e.hours[h])+'"><i style="height:'+48*j.hours[h]/ceiling+'%"></i><b style="height:'+48*e.hours[h]/ceiling+'%"></b><small>'+(i%4===0?clock(h).slice(0,2):'')+'</small></div>').join('')
-add('<section class="recap"><h3>Década Juntos Wrapped</h3><h1>'+num(messages)+'</h1><p>mensajes entre los dos</p><h2>'+num(affection)+'</h2><p>te quiero y te amo</p>'+cloud()+'<div class="legendDuo"><span>🦊 Jorge</span><span>Ester 🐬</span></div><div class="mirrored" tabindex="0" role="group" aria-label="Mensajes por hora de Jorge arriba y de Ester abajo">'+splitHours+'</div></section>',15,'Volver a empezar')
+add('<section class="recap"><h3>Década Juntos Wrapped</h3><h1>'+num(messages)+'</h1><p>mensajes entre los dos</p><h2>'+wordMillions+' M</h2><p>de palabras</p>'+cloud()+'<div class="legendDuo"><span>🦊</span><span>🐬</span></div><div class="mirrored" tabindex="0" role="group" aria-label="Mensajes por hora de Jorge arriba y de Ester abajo">'+splitHours+'</div></section>',15,'Volver a empezar')
 
 let index=0,elapsed=0,previous=performance.now(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 const last=cards.length-1
-const segments=cards.map((_,i)=>{const s=document.createElement('span');if(i>=triviaStart&&i<triviaStart+rounds.length*2)s.className='triviaSegment';s.append(document.createElement('i'));$('track').append(s);return s.firstChild})
+const segments=cards.map((_,i)=>{const s=document.createElement('span');if(cards[i].round!==undefined)s.className='triviaSegment';s.append(document.createElement('i'));$('track').append(s);return s.firstChild})
 function sync(){
  const label=paused?'Reproducir':'Pausar'
  $('play').setAttribute('aria-label',label)
