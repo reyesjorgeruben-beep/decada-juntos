@@ -23,7 +23,7 @@ const winner=k=>j[k]===e[k]?'Empate':j[k]>e[k]?'Jorge':'Ester'
 function ranking(field,title,icon){
  const scale=Math.max(j[field][0][1],e[field][0][1])
  const list=(who,heading,n)=>'<section><h3>'+heading+'</h3>'+who[field].slice(0,n).map(([v,c])=>'<div class="item" style="--length:'+100*c/(who===b?b[field][0][1]:scale)+'%"><b>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</b><small>'+num(c)+'</small></div>').join('')+'</section>'
- add('<h2>'+title+'</h2><div class="rank '+(icon?'emojis':'')+'">'+list(b,'Entre los dos',3)+'<div class="split">'+list(j,'Jorge',5)+list(e,'Ester',5)+'</div></div>'+(field==='topWords'?'<p>Hemos usado <b>'+num(window.resumen.distinct)+' palabras distintas</b><br>(pero el diccionario de castellano solo reconoce '+num(window.resumen.recognized)+').</p>':''),16)
+ add('<h2>'+title+'</h2><div class="rank '+(icon?'emojis':'')+'">'+list(b,'Entre los dos',3)+'<div class="split">'+list(j,'Jorge',5)+list(e,'Ester',5)+'</div></div>'+(icon?'<p>¡Estamos sincronizados!<br>El <b>'+window.resumen.syncPct.toLocaleString('es-ES')+' %</b> de las veces nos respondemos con el mismo emoji.</p>':field==='topWords'?'<p>Hemos usado <b>'+num(window.resumen.distinct)+' palabras distintas</b><br>(pero el diccionario de castellano solo reconoce '+num(window.resumen.recognized)+').</p>':''),16)
 }
 add(duo+'<h1>Década<br>Juntos<br>Wrapped</h1><p>'+date(start)+' — '+date(end)+'</p>',10,'Empezar')
 
