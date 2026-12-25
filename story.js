@@ -23,7 +23,7 @@ const winner=k=>j[k]===e[k]?'Empate':j[k]>e[k]?'Jorge':'Ester'
 function ranking(field,title,icon){
  const scale=Math.max(j[field][0][1],e[field][0][1])
  const list=(who,heading,n)=>'<section><h3>'+heading+'</h3>'+who[field].slice(0,n).map(([v,c])=>'<div class="item" style="--length:'+100*c/(who===b?b[field][0][1]:scale)+'%"><b>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</b><small>'+num(c)+'</small></div>').join('')+'</section>'
- add('<h2>'+title+'</h2><div class="rank '+(icon?'emojis':'')+'">'+list(b,'Entre los dos',3)+'<div class="split">'+list(j,'Jorge',5)+list(e,'Ester',5)+'</div></div>'+(field==='topWords'?'<p>Hemos usado <b>'+num(window.resumen.distinct)+' palabras distintas</b>.</p>':''),16)
+ add('<h2>'+title+'</h2><div class="rank '+(icon?'emojis':'')+'">'+list(b,'Entre los dos',3)+'<div class="split">'+list(j,'Jorge',5)+list(e,'Ester',5)+'</div></div>'+(field==='topWords'?'<p>Hemos usado <b>'+num(window.resumen.distinct)+' palabras distintas</b><br>(pero el diccionario de castellano solo reconoce '+num(window.resumen.recognized)+').</p>':''),16)
 }
 add(duo+'<h1>Década<br>Juntos<br>Wrapped</h1><p>'+date(start)+' — '+date(end)+'</p>',10,'Empezar')
 
@@ -53,14 +53,14 @@ function setupTrivia(){
 
 ask('🦜','¿Quién es<br>más cotorro?')
 result(winner('messages')+' se lleva el premio',bar('messages','Mensajes')+bar('words','Palabras')+bar('emojiCount','Emojis'),'A 250 palabras por página, llenaríamos <b>'+num(Math.round((j.words+e.words)/250))+' páginas</b>. ¡Casi 15 libros de 300 páginas!')
-trivia(0)
+trivia(1)
 ask('🌅','¿Quién abre el día?<br>¿Y quién lo cierra?')
 result('Un día entre los dos',bar('first','Abre el día')+bar('last','Cierra el día'),'Nos escribimos en '+num(days)+' días. ¡El '+Math.round(100*days/(days+window.resumen.calendar.silent))+' % de los días!')
 
 const cal=window.resumen.calendar
 add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'<span>🔥</span></div><h2>días seguidos</h2><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div>',13)
 ask('🤐','¿Cuánto podemos aguantar sin hablarnos?')
-add('<h2>Como mucho…</h2><div class="streak">'+cal.dry+'</div><h2>días sin hablarnos</h2><p>Nuestra mejor racha hablando duró <b>'+num(cal.longest/cal.dry)+' veces más</b>.</p>',10)
+add('<h2>Como mucho…</h2><div class="streak frozen">'+cal.dry+'<span>🥶</span></div><h2>días sin hablarnos</h2><p>Nuestra mejor racha hablando duró <b>'+num(cal.longest/cal.dry)+' veces más</b>.</p>',10)
 const peak=Math.max(...cal.weeks)
 const weekDate=n=>new Date(Date.parse(cal.monday)+n*86400000).toISOString().slice(0,10)
 const weekLabel=i=>date([start,weekDate(i*7)].sort().at(-1))+' – '+date([end,weekDate(i*7+6)].sort()[0])
@@ -88,13 +88,14 @@ function setupWeeks(){
  }
 }
 
-trivia(1)
+trivia(0)
 const hours=window.resumen.hours
 const order=Array.from({length:24},(_,i)=>(i+7)%24)
 const maxHour=Math.max(...hours)
 const clock=h=>String(h).padStart(2,'0')+':00'
 const columns=order.map((h,i)=>'<div data-slot="'+i+'" style="--height:'+hours[h]/maxHour*100+'%;--warm:'+Math.round(100*Math.max(0,Math.min(1,(16-i)/10)))+'%"><i></i><small>'+(i%4===0?clock(h).slice(0,2):'')+'</small></div>').join('')
-add('<h2>¿A qué hora hablamos más?</h2><div class="sky"><span>☀️</span><span>🌙</span></div><div id="hours" tabindex="0" role="slider" aria-label="Hora del día" aria-valuemin="1" aria-valuemax="24">'+columns+'</div><div id="hourText"></div><p>Más de uno de cada ocho mensajes llegó entre las doce y la una de la noche.</p>',16)
+ask('⏰','¿A qué hora hablamos más?')
+add('<h2>De medianoche a la una</h2><div class="sky"><span>☀️</span><span>🌙</span></div><div id="hours" tabindex="0" role="slider" aria-label="Hora del día" aria-valuemin="1" aria-valuemax="24">'+columns+'</div><div id="hourText"></div><p>Más de uno de cada ocho mensajes llegó entre las doce y la una de la noche.</p>',16)
 function setupHours(){
  const chart=$('hours')
  if(!chart)return
@@ -118,7 +119,8 @@ function setupHours(){
  }
 }
 
-result('¿Quién responde antes?',bar('reply','Media')+bar('quick','En 1 min o menos'),'¡'+fastest+' gana por '+Math.abs(j.reply-e.reply).toFixed(1).replace('.',',')+' minutos! Casi lo que dura una canción.' )
+ask('⏳','¿Quién tarda más en contestar?')
+result((j.reply>e.reply?'Jorge':'Ester')+' tarda más',bar('reply','Media')+bar('quick','En 1 min o menos'),'¡'+fastest+' gana por '+Math.abs(j.reply-e.reply).toFixed(1).replace('.',',')+' minutos! Casi lo que dura una canción.' )
 
 
 trivia(2)
@@ -242,3 +244,4 @@ const requestedCard=Number(location.hash.slice(1))
 const deepLink=Number.isInteger(requestedCard)&&requestedCard>0&&requestedCard<=cards.length
 if(deepLink)paused=true
 show(deepLink?requestedCard-1:0);requestAnimationFrame(tick)
+
