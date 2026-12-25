@@ -199,3 +199,9 @@ header,nav{position:relative;z-index:2}
 .recap .cloud{height:min(27dvh,248px);margin:0}
 @media(max-height:700px){.recap .cloud{height:23dvh}}
 @media(min-height:920px){.recap .cloud{height:229px}}
+.chatAverage{font-weight:900;font-size:min(15vw,8dvh,68px);letter-spacing:-.06em;line-height:1;color:#ffab70}
+.chatAverage+p{margin-top:-.8dvh}
+.chatStats{margin:0 0 1dvh}
+.chatStats b{font-size:min(6.6vw,3.8dvh,30px);color:#72d3ff}
+#card:has(.chatAverage) h2{font-size:min(7vw,4dvh,34px)}
+#card:has(.chatAverage){gap:min(2.2dvh,19px)}
