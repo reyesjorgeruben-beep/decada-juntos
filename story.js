@@ -152,14 +152,21 @@ trivia(4)
 ask('🕒','¿Sabes qué hora es?')
 add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+bar('love','Te amo<br>'+num(b.love))+bar('quiero','Te quiero<br>'+num(b.quiero))+'<p>Un te quiero al día nos duraría casi '+Math.round(b.quiero/365)+' años.</p>',17)
 function cloud(){
- const groups=[b.topWords.filter(([w])=>w!=="jajaja"&&w!=="36").slice(0,20),b.topEmoji.filter(([v])=>v!=="❤").slice(0,15)]
+ const seen=new Set()
+ const words=b.topWords.filter(([w])=>{
+  const key=w.replace(/(.)\1+$/u,'$1')
+  if(w==='36'||w==='jajaja'||seen.has(key))return false
+  seen.add(key)
+  return true
+ })
+ const groups=[words.slice(0,20),b.topEmoji.filter(([v])=>v!=="❤").slice(0,15)]
  const coords=[
  [119,133],[267,161],[72,53],[34,215],[139,249],[270,40],[243,205],[140,202],[209,72],[242,250],
- [121,26],[25,57],[152,80],[295,66],[64,253],[119,156],[316,224],[188,39],[192,167],[321,123],
+ [121,26],[152,80],[295,66],[64,253],[316,224],[188,39],[192,167],[321,123],[25,57],[119,156],
  [56,132],[193,128],[139,54],[38,34],[326,164],[102,87],[85,210],[195,212],[307,192],[328,51],
- [234,108],[264,19],[38,237],[285,236],[166,107]]
+ [234,108],[264,19],[285,236],[166,107],[38,237]]
  return '<svg class="cloud" viewBox="-18 -10 397 290" role="img" aria-label="36 · Las veinte palabras y los quince emojis favoritos"><path fill="white" fill-opacity=".17" stroke="none" d="M19 5 C42 -4 73 -9 102 -9 C150 -9 154 12 179 12 C206 12 216 -9 280 -9 C332 -9 354 2 349 40 C345 77 342 97 310 87 C285 79 261 82 259 94 C258 101 271 96 294 96 C344 96 377 129 377 179 C377 248 325 279 251 279 C213 279 198 261 174 261 C150 261 135 279 87 279 C18 279 -20 267 -15 221 C-11 184 -5 167 26 173 C53 178 80 178 80 169 C80 159 56 165 44 159 C29 152 27 142 27 126 C27 105 36 94 52 92 C66 90 81 94 81 84 C81 73 59 72 33 82 C6 93 -5 78 -9 50 C-12 26 -6 15 19 5Z"/>' +groups.map((group,g)=>group.map(([v,n],i)=>{
- const [x,y]=coords[g?20+(i>=12?[13,14,12][i-12]:i):i>=15?[16,17,18,19,15][i-15]:i]
+ const [x,y]=coords[g*20+i]
  const ratio=(n-group.at(-1)[1])/(group[0][1]-group.at(-1)[1])
  const size=g?16+15*Math.sqrt(ratio):14+20*ratio
  const color=g?'#ff648a':i%3===0?'white':x<210?'#ffb478':'#78d8ff'
@@ -331,19 +338,19 @@ function show(n){
  animate?.()
  sync()
 }
-function toggle(manual=true){if(paused&&index===last&&elapsed>=cards[index].ms)show(0);paused=!paused;document.body.classList.toggle("paused",manual&&paused);previous=performance.now();sync()}
+function toggle(manual=true){paused=!paused;document.body.classList.toggle("paused",manual&&paused);previous=performance.now();sync()}
 $('play').onclick=()=>needsTap?soundtrack():toggle()
 $('prev').onclick=()=>show(index-1)
 $('next').onclick=()=>show(index+1)
 $('action').onclick=()=>show(index===last?0:index+1)
 document.addEventListener('visibilitychange',()=>previous=performance.now())
 function tick(now){
- if(!document.hidden&&!paused&&!needsTap){
+ if(!document.hidden&&!paused&&!needsTap&&(index!==last||elapsed<cards[last].ms)){
    elapsed+=Math.max(0,now-previous)
    const fraction=Math.min(elapsed/cards[index].ms,1)
    segments[index].style.transform='scaleX('+fraction+')'
    if(fraction===1&&index<last)show(index+1)
-   else if(fraction===1){paused=true;sync()}
+   else if(fraction===1)elapsed=cards[last].ms // Hold the final card without pausing the soundtrack.
  }
  previous=now;requestAnimationFrame(tick)
 }
