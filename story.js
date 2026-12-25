@@ -177,7 +177,7 @@ const files=['olivia.mp3','walls.mp3']
 const musicStart=cards.findIndex(c=>c.round===4)
 const player=new Audio()
 player.loop=true
-let muted=false,active=-1
+let muted=false,active=-1,needsTap=false
 function soundLabel(){
  $('sound').textContent=muted||player.paused?'♫':'♬'
  $('sound').setAttribute('aria-label',muted||player.paused?'Activar música':'Silenciar música')
@@ -186,21 +186,44 @@ function soundLabel(){
 function soundtrack(){
  const next=index>=musicStart?1:0
  if(paused||document.hidden||muted){player.pause();soundLabel();return}
- if(next!==active){player.src=files[next];active=next}
- if(player.paused)player.play().catch(soundLabel)
+ if(next!==active){
+  const src=files[next]
+  player.src=src.startsWith('data:')?src:src+'?v=2'
+  active=next
+ }
+ if(player.paused)player.play().catch(err=>{
+  if(err.name==='NotAllowedError'&&index===0&&!paused&&!muted){
+   needsTap=true
+   $('action').textContent='Empezar con música'
+   $('play').innerHTML='▶'
+   $('play').setAttribute('aria-label','Reproducir con música')
+  }
+  soundLabel()
+ })
 }
-player.onplaying=player.onpause=soundLabel
+player.onpause=soundLabel
+player.onplaying=()=>{
+ if(needsTap){
+  needsTap=false
+  previous=performance.now()
+  $('action').textContent=cards[index].action
+  sync()
+ }
+ soundLabel()
+}
 $('sound').onclick=()=>{
+ if(needsTap){soundtrack();return}
  if(paused){muted=false;toggle();return}
  muted=!player.paused
  soundtrack()
 }
 function unlock(ev){
- if(ev.target.closest('#sound,#play'))return
+ if(ev.target.closest('#sound,#play')||ev.code==='Space')return
  if(!muted&&!paused&&player.paused)soundtrack()
 }
 document.addEventListener('click',unlock,true)
 document.addEventListener('keydown',unlock,true)
+document.addEventListener('touchend',unlock,true)
 document.addEventListener('visibilitychange',soundtrack)
 function sync(){
  soundtrack()
@@ -309,13 +332,13 @@ function show(n){
  sync()
 }
 function toggle(manual=true){if(paused&&index===last&&elapsed>=cards[index].ms)show(0);paused=!paused;document.body.classList.toggle("paused",manual&&paused);previous=performance.now();sync()}
-$('play').onclick=()=>toggle()
+$('play').onclick=()=>needsTap?soundtrack():toggle()
 $('prev').onclick=()=>show(index-1)
 $('next').onclick=()=>show(index+1)
 $('action').onclick=()=>show(index===last?0:index+1)
 document.addEventListener('visibilitychange',()=>previous=performance.now())
 function tick(now){
- if(!document.hidden&&!paused){
+ if(!document.hidden&&!paused&&!needsTap){
    elapsed+=Math.max(0,now-previous)
    const fraction=Math.min(elapsed/cards[index].ms,1)
    segments[index].style.transform='scaleX('+fraction+')'
@@ -328,7 +351,7 @@ document.addEventListener('keydown',ev=>{
  if(ev.ctrlKey||ev.altKey||ev.metaKey)return
  if(['ArrowRight','ArrowDown','ArrowUp','ArrowLeft','Home','End'].includes(ev.key)){
  ev.preventDefault();show(ev.key==='Home'?0:ev.key==='End'?last:index+(['ArrowRight','ArrowDown'].includes(ev.key)?1:-1))
- }else if(ev.code==='Space'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();toggle()}
+ }else if(ev.code==='Space'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();needsTap?soundtrack():toggle()}
 })
 let lock=0,total=0
 function scrollable(delta){

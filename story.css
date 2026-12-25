@@ -217,3 +217,5 @@ header,nav{position:relative;z-index:2}
 .eras div:last-child span:before{height:0}
 .eras span:after{width:1em;height:2px;border-left:6px solid white;box-shadow:-2px 0 6px #76d6ff}
 
+
+@media(max-width:390px){#action{padding-inline:10px;font-size:14px}}
