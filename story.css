@@ -169,3 +169,22 @@ header,#glass,nav{width:min(91vw,460px)}
 #card:has(#hours){gap:min(1.35dvh,12px);padding-block:14px}
 #hours{height:min(24dvh,211px)}
 @media(max-height:700px){#hours{height:20dvh}}
+:root{--mint:#74f4ca}
+#track .triviaSegment{background:color-mix(in srgb,var(--mint) 43%,#051334)}
+#track .triviaSegment i{background:var(--mint)}
+#track{gap:3px}
+.quizCount{color:var(--mint);font-size:clamp(14px,2.1dvh,18px);font-weight:750}
+.quiz button{height:auto;min-height:clamp(39px,6.6dvh,58px);padding:9px 14px;line-height:1.13;font-size:clamp(14px,2.2dvh,19px);text-wrap:balance}
+.quiz h2{font-size:clamp(23px,min(7.5vw,4dvh),34px)}
+.quiz button:focus-visible{outline-color:var(--mint)}
+#card:has(.quiz){padding-block:10px}
+@media(max-height:700px){.quiz{gap:6px}.quiz button{padding:5px 12px}.quiz h2{margin-bottom:4px}#card:has(#verdict) .icon{font-size:12dvh}}
+.streak span{font-size:.58em;vertical-align:12%;letter-spacing:0}
+#card:has(.recap){padding-inline:3%}
+.recap h2{margin-top:1dvh}
+.cloud{width:106%;height:min(24dvh,230px);margin:.5dvh 0;letter-spacing:-.03em}
+.legendDuo{width:94%;margin-top:.1dvh}
+.mirrored{width:94%;height:min(14dvh,130px)}
+@media(max-height:700px){.cloud{height:21dvh}.mirrored{height:11dvh}.recap h2{margin-top:.4dvh}}
+@media(min-height:920px){.cloud{height:207px}.mirrored{height:106px}}
+.streak span{color:var(--white);font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-weight:400}

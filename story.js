@@ -26,13 +26,36 @@ function ranking(field,title,icon){
  add('<h2>'+title+'</h2><div class="rank '+(icon?'emojis':'')+'">'+list(b,'Entre los dos',3)+'<div class="split">'+list(j,'Jorge',5)+list(e,'Ester',5)+'</div></div>',16)
 }
 add(duo+'<h1>Década<br>Juntos<br>Wrapped</h1><p>'+date(start)+' — '+date(end)+'</p>',10,'Empezar')
+const triviaStart=cards.length
+const rounds=[
+ {question:'Y quieres que lo veamos juntotos???',answers:['noo, que nos esperamos y la vemos juntos en Madrid','no te preocupes que estaras medio dormido jajaja','es que yo ya la he visto 😕','valee, en que plataforma estaba??'],correct:1,icon:'🍿',caption:'¿Te acuerdas de la respuesta?',original:true},
+ {question:'¿Cuál de estas cuatro comidas se repite más cuando preguntamos qué hay para comer?',answers:['Tortilla de patata','Lentejas','Guisantes','Ensalada'],correct:1,icon:'🥄',fact:'Si quieres las comes y si no… también.'},
+ {question:'Pero te estabas durmiendo durante el karaokeee???',answers:['estaba cerrando los ojos para sentir la música','noo, estaba esperando mi turno','era la canción de cuna jajaja','Un poco'],correct:3,icon:'🎤',original:true},
+ {question:'¿Qué emoji superó los 30.000 envíos?',answers:['🥺','😍','😂','🤗'],correct:2,icon:'💬',fact:'31.851 veces. ¡Casi 15 carcajadas por día de chat!'}
+]
+const picks=[]
+rounds.forEach((q,i)=>{
+ const counter='<div class="quizCount">¿Te acuerdas? · '+(i+1)+' de '+rounds.length+'</div>'
+ add('<div class="quiz">'+counter+'<h2>'+(q.original?'«'+q.question+'»':q.question)+'</h2>'+q.answers.map((a,k)=>'<button data-answer="'+k+'">'+a+'</button>').join('')+'</div>',25,'Ver respuesta')
+ add(counter+'<div class="icon">'+q.icon+'</div><p id="verdict">La respuesta era…</p><h2>«'+q.answers[q.correct]+'»</h2>'+(q.fact?'<p>'+q.fact+'</p>':''),9)
+})
+function setupTrivia(){
+ const i=Math.floor((index-triviaStart)/2)
+ const question=rounds[i]
+ if($('verdict'))$('verdict').textContent=picks[i]===undefined?'La respuesta era…':picks[i]===question.correct?'¡Acertaste!':'La respuesta era…'
+ for(const el of document.querySelectorAll('[data-answer]')){
+  el.onclick=()=>{picks[i]=+el.dataset.answer;show(index+1)}
+ }
+}
+
+
 ask('🦜','¿Quién es<br>más cotorro?')
 result(winner('messages')+' se lleva el premio',bar('messages','Mensajes')+bar('words','Palabras')+bar('emojiCount','Emojis'),'A 250 palabras por página, llenaríamos <b>'+num(Math.round((j.words+e.words)/250))+' páginas</b>. ¡Casi 15 libros de 300 páginas!')
 ask('🌅','¿Quién abre el día?<br>¿Y quién lo cierra?')
 result('Un día entre los dos',bar('first','Abre el día')+bar('last','Cierra el día'),'Nos escribimos en '+num(days)+' días. ¡El '+Math.round(100*days/(days+window.resumen.calendar.silent))+' % de los días desde aquel primer mensaje!')
-ask('🔥','¿Cuántos días seguidos llegamos a hablar?')
+
 const cal=window.resumen.calendar
-add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'</div><h2>días seguidos</h2><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div>',13)
+add('<h2>Nuestra mejor racha</h2><div class="streak">'+cal.longest+'<span>🔥</span></div><h2>días seguidos</h2><p>Del '+date(cal.from)+' al '+date(cal.until)+'</p><div class="totals"><div><b>'+num(days)+'</b> días con mensajes</div><div><b>'+num(cal.silent)+'</b> días sin mensajes</div></div><p>La pausa más larga duró <b>'+cal.dry+' días seguidos</b>.</p>',13)
 const peak=Math.max(...cal.weeks)
 const weekDate=n=>new Date(Date.parse(cal.monday)+n*86400000).toISOString().slice(0,10)
 const weekLabel=i=>date([start,weekDate(i*7)].sort().at(-1))+' – '+date([end,weekDate(i*7+6)].sort()[0])
@@ -98,38 +121,29 @@ ask('💬','¿Qué palabras nos delatan?')
 ranking('topWords','Nuestro diccionario')
 ask('🤭','¿Y si solo pudiéramos hablar con emojis?')
 ranking('topEmoji','Sin decir ni una palabra',true)
-ask('👀','¿A quiénes nombramos más?')
+ask('👀','¿De quién cotilleamos más?')
 ranking('topNames','Los nombres que más se repiten')
-const quiz={question:'¿Qué emoji usamos más de 30.000 veces?',answers:['🥺','😍','😂','🤗'],correct:2}
-let picked=-1
-add('<div class="quiz"><p>¿Adivinas cuál?</p><h2>«'+quiz.question+'»</h2>'+quiz.answers.map((a,i)=>'<button data-answer="'+i+'">'+a+'</button>').join('')+'</div>',25,'Ver respuesta')
-add('<div class="icon">💬</div><h2 id="verdict">La respuesta fue…</h2><h1>«'+quiz.answers[quiz.correct]+'»</h1>',8)
-function setupTrivia(){
- if($('verdict')&&picked!==-1)$('verdict').textContent=picked===quiz.correct?'¡Acertaste!':'La respuesta era…'
- for(const el of document.querySelectorAll('[data-answer]')){
-  el.onclick=()=>{picked=+el.dataset.answer;show(index+1)}
- }
-}
-ask('🔢','Hay un número muy nuestro.<br>¿Adivinas cuál?')
+ask('🕒','¿Sabes qué hora es?')
 add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+bar('love','«Te amo»<br>'+num(b.love))+bar('quiero','«Te quiero»<br>'+num(b.quiero))+'<p>Un «te quiero» al día nos duraría casi '+Math.round(b.quiero/365)+' años.</p>',17)
 function cloud(){
- const positions=[[143,94],[120,42],[255,73],[44,97],[84,146],[236,139],[200,181],[33,51],[211,43],[164,142],[289,112],[103,185]]
- const groups=[b.topWords.slice(0,7),b.topEmoji.slice(0,5)]
- return '<svg class="cloud" viewBox="0 0 320 202" role="img" aria-label="Nuestras siete palabras y cinco emojis favoritos">'+groups.map((group,g)=>group.map(([v,n],i)=>{
- const [x,y]=positions[i+g*7]
- const ratio=n/group[0][1]
- const size=g?19+25*Math.sqrt(ratio):22+33*(n-group.at(-1)[1])/(group[0][1]-group.at(-1)[1]||1)
- const color=g?'white':['white','var(--fox)','var(--dolphin)','var(--fox)','white','var(--dolphin)','var(--fox)'][i]
+ const groups=[b.topWords.slice(0,10),b.topEmoji.slice(0,10)]
+ const coords=[[167,123],[174,70],[267,116],[88,117],[180,165],[300,159],[231,203],[306,68],[114,204],[341,118],
+ [90,69],[109,163],[252,55],[63,159],[240,156],[355,162],[160,201],[306,194],[44,112],[356,78]]
+ return '<svg class="cloud" viewBox="0 0 420 233" role="img" aria-label="Las diez palabras y los diez emojis favoritos"><defs><linearGradient id="wash" x2="1" y2=".3"><stop stop-color="var(--fox)" stop-opacity=".26"/><stop offset="1" stop-color="var(--dolphin)" stop-opacity=".24"/></linearGradient></defs><path fill="url(#wash)" stroke="#ffffff30" d="M22 75 Q54 8 143 14 C205 21 222 -7 294 12 S408 52 405 112 Q397 191 310 214 C250 241 212 211 144 223 S-18 169 22 75Z"/>'+groups.map((group,g)=>group.map(([v,n],i)=>{
+ const [x,y]=coords[i+g*10]
+ const ratio=(n-group[9][1])/(group[0][1]-group[9][1])
+ const size=g?22+18*Math.sqrt(ratio):19+28*ratio
+ const color=g?'#ff648a':['white','var(--fox)','var(--dolphin)'][i%3]
  return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'"><title>'+num(n)+'</title>'+v+'</text>'
  }).join('')).join('')+'</svg>'
 }
 const ceiling=Math.max(...j.hours,...e.hours)
-const splitHours=order.map((h,i)=>'<div title="'+clock(h)+' · Jorge '+num(j.hours[h])+' · Ester '+num(e.hours[h])+'"><i style="height:'+47*j.hours[h]/ceiling+'%"></i><b style="height:'+47*e.hours[h]/ceiling+'%"></b><small>'+(i%4===0?clock(h).slice(0,2):'')+'</small></div>').join('')
-add('<section class="recap"><h3>Década Juntos Wrapped</h3><h1>'+num(messages)+'</h1><p>mensajes entre los dos</p>'+cloud()+'<h2>'+num(affection)+'</h2><p>«te quiero» y «te amo»</p><div class="legendDuo"><span>🦊 Jorge ↑</span><span>Ester ↓ 🐬</span></div><div class="mirrored" aria-label="Mensajes por hora de Jorge arriba y de Ester abajo">'+splitHours+'</div></section>',15,'Volver a empezar')
+const splitHours=order.map((h,i)=>'<div data-hour="'+h+'" title="'+clock(h)+' · Jorge '+num(j.hours[h])+' · Ester '+num(e.hours[h])+'"><i style="height:'+48*j.hours[h]/ceiling+'%"></i><b style="height:'+48*e.hours[h]/ceiling+'%"></b><small>'+(i%4===0?clock(h).slice(0,2):'')+'</small></div>').join('')
+add('<section class="recap"><h3>Década Juntos Wrapped</h3><h1>'+num(messages)+'</h1><p>mensajes entre los dos</p><h2>'+num(affection)+'</h2><p>te quiero y te amo</p>'+cloud()+'<div class="legendDuo"><span>🦊 Jorge</span><span>Ester 🐬</span></div><div class="mirrored" tabindex="0" role="group" aria-label="Mensajes por hora de Jorge arriba y de Ester abajo">'+splitHours+'</div></section>',15,'Volver a empezar')
 
 let index=0,elapsed=0,previous=performance.now(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 const last=cards.length-1
-const segments=cards.map(()=>{const s=document.createElement('span');s.append(document.createElement('i'));$('track').append(s);return s.firstChild})
+const segments=cards.map((_,i)=>{const s=document.createElement('span');if(i>=triviaStart&&i<triviaStart+rounds.length*2)s.className='triviaSegment';s.append(document.createElement('i'));$('track').append(s);return s.firstChild})
 function sync(){
  const label=paused?'Reproducir':'Pausar'
  $('play').setAttribute('aria-label',label)
@@ -141,8 +155,20 @@ function show(n){
  index=Math.max(0,Math.min(last,n))
  elapsed=0;previous=performance.now()
  const c=cards[index]
- if(index===0)picked=-1
+ if(index===0)picks.length=0
  $('card').innerHTML=c.content
+ const plot=document.querySelector('.mirrored')
+ if(plot){
+  const legend=document.querySelector('.legendDuo'),initial=legend.innerHTML
+  let selected=-1
+  const compare=h=>{
+   selected=h===selected?-1:h
+   for(const col of plot.children)col.style.opacity=selected<0||+col.dataset.hour===selected?1:.48
+   legend.innerHTML=selected<0?initial:'<span>🦊 '+num(j.hours[h])+'</span><b style="color:white">'+clock(h)+'</b><span>'+num(e.hours[h])+' 🐬</span>'
+  }
+  plot.onclick=ev=>{const el=ev.target.closest('[data-hour]');if(el)compare(+el.dataset.hour)}
+  plot.onkeydown=ev=>{if(['ArrowLeft','ArrowRight'].includes(ev.key)){ev.stopPropagation();ev.preventDefault();compare(selected<0?7:(selected+(ev.key==='ArrowRight'?1:23))%24)}}
+ }
  setupWeeks()
  setupHours()
  setupTrivia()
@@ -191,7 +217,7 @@ document.addEventListener('wheel',ev=>{
 },{passive:true})
 let touch,ignoreClickUntil=0
 document.addEventListener('click',ev=>{
- if(ev.target.closest('button,[role=slider],a')||performance.now()<ignoreClickUntil||window.getSelection()?.toString())return
+ if(ev.target.closest('button,[role=slider],a,.mirrored')||performance.now()<ignoreClickUntil||window.getSelection()?.toString())return
  
  const next=index+(ev.clientX<innerWidth/2?-1:1)
  if(next>=0&&next<=last)show(next)
