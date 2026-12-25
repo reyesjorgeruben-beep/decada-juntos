@@ -141,13 +141,13 @@ ask('🕒','¿Sabes qué hora es?')
 add('<div class="big">36</div><h2>Lo hemos escrito '+num(b.n36)+' veces</h2>'+team+bar('n36','Veces')+bar('love','Te amo<br>'+num(b.love))+bar('quiero','Te quiero<br>'+num(b.quiero))+'<p>Un te quiero al día nos duraría casi '+Math.round(b.quiero/365)+' años.</p>',17)
 function cloud(){
  const groups=[b.topWords.slice(0,10),b.topEmoji.slice(0,10)]
- const coords=[[167,123],[174,70],[267,116],[88,117],[180,165],[300,159],[231,203],[306,68],[114,204],[341,118],
- [90,69],[109,163],[252,55],[63,159],[240,156],[355,162],[160,201],[306,194],[44,112],[356,78]]
- return '<svg class="cloud" viewBox="0 0 420 233" role="img" aria-label="Las diez palabras y los diez emojis favoritos"><defs><linearGradient id="wash" x2="1" y2=".3"><stop stop-color="var(--fox)" stop-opacity=".26"/><stop offset="1" stop-color="var(--dolphin)" stop-opacity=".24"/></linearGradient></defs><path fill="url(#wash)" stroke="#ffffff30" d="M22 75 Q54 8 143 14 C205 21 222 -7 294 12 S408 52 405 112 Q397 191 310 214 C250 241 212 211 144 223 S-18 169 22 75Z"/>'+groups.map((group,g)=>group.map(([v,n],i)=>{
+ const coords=[[127,139],[322,165],[76,47],[49,221],[116,242],[339,44],[321,202],[156,202],[278,72],[322,235],
+ [74,137],[250,164],[144,57],[245,107],[384,162],[151,97],[98,211],[363,67],[261,204],[379,203]]
+ return '<svg class="cloud" viewBox="0 0 430 270" role="img" aria-label="36 · Las diez palabras y los diez emojis favoritos"><g stroke-width="2.5" stroke-linejoin="round"><path fill="var(--fox)" fill-opacity=".16" stroke="var(--fox)" d="M17 25 Q55 5 103 5 C169 5 198 30 198 71 Q198 114 167 128 C191 135 205 156 205 188 C205 240 162 264 96 264 Q47 264 13 248 Q7 245 8 236 L13 189 Q14 182 22 185 Q58 193 97 182 Q118 180 109 164 Q104 154 80 154 H60 Q52 154 52 146 V108 Q52 99 61 99 H87 Q119 99 119 79 Q119 59 87 59 Q60 59 28 76 Q21 80 19 71 L12 35 Q11 28 17 25Z"/><path fill="var(--dolphin)" fill-opacity=".16" stroke="var(--dolphin)" d="M396 21 L386 72 Q385 80 376 77 C336 59 297 64 282 115 Q312 97 341 99 C397 101 423 132 423 177 C423 232 381 264 322 264 C252 264 217 217 217 146 C217 54 265 5 348 5 Q375 5 391 11 Q398 13 396 21Z"/></g>' +groups.map((group,g)=>group.map(([v,n],i)=>{
  const [x,y]=coords[i+g*10]
  const ratio=(n-group[9][1])/(group[0][1]-group[9][1])
- const size=g?22+18*Math.sqrt(ratio):19+28*ratio
- const color=g?'#ff648a':['white','var(--fox)','var(--dolphin)'][i%3]
+ const size=g?20+10*Math.sqrt(ratio):18+17*ratio
+ const color=g?'#ff648a':i%3===0?'white':x<210?'#ffb478':'#78d8ff'
  return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'"><title>'+num(n)+'</title>'+v+'</text>'
  }).join('')).join('')+'</svg>'
 }
@@ -171,7 +171,8 @@ function prepareTransition(next){
  outgoing?.remove()
  for(const el of [panel,content])el.getAnimations().forEach(a=>a.cancel())
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
- if(cards[next].round===undefined||!content.firstChild||next===index)
+ const rise=next===index+1 && cards[index].round!==undefined && cards[next].round===undefined
+ if((!rise&&cards[next].round===undefined)||!content.firstChild||next===index)
   return ()=>content.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380})
  const dir=next>index?1:-1
  const old=panel.cloneNode(true)
@@ -185,6 +186,11 @@ function prepareTransition(next){
  panel.before(old)
  old.firstElementChild.scrollTop=content.scrollTop
  outgoing=old
+ if(rise)return ()=>{
+  const exit=old.animate([{transform:'none',opacity:1},{transform:'translateY(-3%) scale(.96)',opacity:.9,offset:.46},{transform:'translateY(-8%) scale(.88)',opacity:0}],{duration:570,easing:'ease-in-out',fill:'forwards'})
+  exit.onfinish=()=>old.remove()
+  panel.animate([{transform:'translateY(94%) scale(1.24)',opacity:0},{transform:'translateY(47%) scale(1.16)',opacity:.86,offset:.32},{transform:'translateY(9%) scale(1.055)',opacity:1,offset:.65},{transform:'translateY(0) scale(1)',opacity:1}],{duration:710,easing:'cubic-bezier(.33,.05,.22,1)'})
+ }
  const pose=(x,angle,scale)=>'perspective(1000px) translateX('+dir*x+'%) rotateY('+dir*angle+'deg) rotateZ('+dir*angle*.32+'deg) scale('+scale+')'
  return ()=>{
   const exit=old.animate([{transform:'none',opacity:1},{transform:pose(-38,17,.84),opacity:.65,offset:.55},{transform:pose(-76,32,.73),opacity:0}],{duration:430,easing:'cubic-bezier(.45,0,.68,1)',fill:'forwards'})

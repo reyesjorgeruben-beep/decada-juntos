@@ -195,3 +195,7 @@ main{overflow:clip}
 .outgoing{position:absolute;pointer-events:none;z-index:0}
 #glass{position:relative;z-index:1}
 header,nav{position:relative;z-index:2}
+
+.recap .cloud{height:min(27dvh,248px);margin:0}
+@media(max-height:700px){.recap .cloud{height:23dvh}}
+@media(min-height:920px){.recap .cloud{height:229px}}
